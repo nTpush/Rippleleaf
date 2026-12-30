@@ -83,7 +83,7 @@ final class AppState: ObservableObject {
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()
         let content = UNMutableNotificationContent()
-        content.title = "一页回响"
+        content.title = "慢译手帐"
         let due = store.dueWords().count
         content.body = due > 0 ? "今天有 \(due) 个词到期，来复习一下吧" : "今天还没练英文，挑一段来翻译吧"
         content.sound = .default

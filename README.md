@@ -7,7 +7,7 @@
 
 | 项目 | 内容 |
 |---|---|
-| 中文显示名 | 一页回响（英文本地化名称：Rippleleaf） |
+| 中文显示名 | 慢译手帐（英文本地化名称：Rippleleaf） |
 | 文件夹名 / 工程名 | ReadJournal |
 | Bundle ID | com.readjournal.ios |
 | 版本号 / 构建号 | 1.0.0 / 1 |
