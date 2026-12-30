@@ -107,7 +107,7 @@ struct ReaderView: View {
                                 }
                             }
 
-                            Text("本 App 不提供整段参考译文或译文校对，可复制英文或自己的译文后，自行对照核对")
+                            Text("本 App 不提供整段参考译文或译文校对，自译只存在这台设备里，供日后重读复盘")
                                 .font(.caption)
                                 .foregroundStyle(Theme.sub)
                                 .multilineTextAlignment(.center)
