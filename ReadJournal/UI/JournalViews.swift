@@ -372,8 +372,8 @@ enum JournalWordTree {
                 hypot($0.x - candidate.x, $0.y - candidate.y) > 28
             }
             guard clearOfWords, clearOfDecorations else { continue }
-            chosen.append(Decoration(x: candidate.x, y: candidate.y, size: size,
-                                     kind: id % 4,
+            chosen.append(Decoration(id: chosen.count, x: candidate.x, y: candidate.y,
+                                     size: size, kind: id % 4,
                                      opacity: 0.52 + random(seed: seed, index: id, channel: 11) * 0.16))
         }
         return chosen
