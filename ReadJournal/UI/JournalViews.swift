@@ -340,41 +340,50 @@ enum JournalWordTree {
         return result
     }
 
-    /// 在词间留白生成 4–5 枚极小的星点/圆点/小叶，自动避让单词、树线与彼此。
+    /// 在树冠四角的自然空隙放 4 朵迷你小花：先看离词有多远，再轻微偏向左右边缘，
+    /// 保证上下、左右平衡，不再像随机洒在中央的小噪点。
     static func decorations(for placements: [Placement], seed: Int) -> [Decoration] {
-        var candidates: [(x: CGFloat, y: CGFloat, rank: CGFloat)] = []
+        struct Candidate {
+            let x: CGFloat
+            let y: CGFloat
+            let clearance: CGFloat
+            let score: CGFloat
+        }
+
+        func clearance(fromX x: CGFloat, y: CGFloat, to placement: Placement) -> CGFloat {
+            let dx = max(0, abs(x - placement.x) - placement.width / 2)
+            let dy = max(0, abs(y - placement.y) - placement.height / 2)
+            return hypot(dx, dy)
+        }
+
+        var candidates: [Candidate] = []
         let centerX = canvasWidth / 2
-        for band in 0..<(rowCounts.count - 1) {
-            let baseY = 77 + CGFloat(band) * 38
-            for phase in 0..<2 {
-                for slot in 0..<5 {
-                    let id = band * 10 + phase * 5 + slot
-                    let y = baseY + (phase == 0 ? -4 : 5)
-                        + (random(seed: seed, index: id, channel: 8) - 0.5) * 5
-                    let safeHalf = outlineHalf(at: y) - 12
-                    guard safeHalf > 10 else { continue }
-                    let factor = CGFloat(slot - 2) * 0.30
-                    let x = centerX + factor * safeHalf
-                    let rank = random(seed: seed, index: id, channel: 9)
-                    candidates.append((x, y, rank))
-                }
+        for band in 0..<10 {
+            let y = 90 + CGFloat(band) * 24
+            let safeHalf = outlineHalf(at: y) - 12
+            guard safeHalf > 20 else { continue }
+            for slot in 0..<7 {
+                let factor = CGFloat(slot - 3) / 3 * 0.72
+                let x = centerX + factor * safeHalf
+                let clearance = placements.map { clearance(fromX: x, y: y, to: $0) }.min() ?? 99
+                let edgeBonus = abs(factor) * 5
+                let noise = random(seed: seed, index: band * 7 + slot, channel: 9) * 4
+                candidates.append(Candidate(x: x, y: y,
+                                            clearance: clearance,
+                                            score: clearance + edgeBonus - noise))
             }
         }
+
         var chosen: [Decoration] = []
-        for (id, candidate) in candidates.sorted(by: { $0.rank < $1.rank }).enumerated() {
-            if chosen.count >= 5 { break }
-            let size: CGFloat = 4.0 + random(seed: seed, index: id, channel: 10) * 2.4
-            let clearOfWords = placements.allSatisfy { p in
-                abs(candidate.x - p.x) > p.width / 2 + size + 3 ||
-                abs(candidate.y - p.y) > p.height / 2 + size + 3
-            }
-            let clearOfDecorations = chosen.allSatisfy {
-                hypot($0.x - candidate.x, $0.y - candidate.y) > 28
-            }
-            guard clearOfWords, clearOfDecorations else { continue }
-            chosen.append(Decoration(id: chosen.count, x: candidate.x, y: candidate.y,
+        for candidate in candidates.sorted(by: { $0.score > $1.score }) {
+            if chosen.count >= 4 { break }
+            guard candidate.clearance > 9 else { continue }
+            guard chosen.allSatisfy({ hypot($0.x - candidate.x, $0.y - candidate.y) > 38 }) else { continue }
+            let id = chosen.count
+            let size: CGFloat = 4.8 + random(seed: seed, index: id, channel: 10) * 1.7
+            chosen.append(Decoration(id: id, x: candidate.x, y: candidate.y,
                                      size: size, kind: id % 4,
-                                     opacity: 0.52 + random(seed: seed, index: id, channel: 11) * 0.16))
+                                     opacity: 0.58 + random(seed: seed, index: id, channel: 11) * 0.14))
         }
         return chosen
     }
@@ -552,56 +561,49 @@ struct JournalTreeCardView: View {
         .accessibilityHidden(true)
     }
 
-    /// 词间零星星点：四角微光、小圆点、小叶与五角星，低透明度不抢英文。
+    /// 词间迷你小花：五瓣圆点成簇，四朵分别落在上、中、下不同空白区。
     private func wordTreeDecorations(_ decorations: [JournalWordTree.Decoration]) -> some View {
         Canvas { context, _ in
             for d in decorations {
-                let color: Color
+                let petalColor: Color
+                let centerColor: Color
                 switch d.kind {
-                case 0: color = Theme.butter
-                case 1: color = Theme.accent
-                case 2: color = Theme.mint
-                default: color = Theme.lav
+                case 0:
+                    petalColor = Theme.butter
+                    centerColor = Theme.accent
+                case 1:
+                    petalColor = Theme.peach
+                    centerColor = Theme.butter
+                case 2:
+                    petalColor = Theme.mint
+                    centerColor = Theme.butter
+                default:
+                    petalColor = Theme.lav
+                    centerColor = Theme.peach
                 }
-                let tint = color.opacity(d.opacity)
+
                 let s = d.size
-                if d.kind == 1 {
-                    context.fill(Path(ellipseIn: CGRect(x: d.x - s * 0.42,
-                                                        y: d.y - s * 0.42,
-                                                        width: s * 0.84,
-                                                        height: s * 0.84)),
-                                 with: .color(tint))
-                } else if d.kind == 2 {
-                    var leaf = Path()
-                    leaf.move(to: CGPoint(x: d.x - s, y: d.y))
-                    leaf.addQuadCurve(to: CGPoint(x: d.x + s, y: d.y),
-                                      control: CGPoint(x: d.x, y: d.y - s * 0.95))
-                    leaf.addQuadCurve(to: CGPoint(x: d.x - s, y: d.y),
-                                      control: CGPoint(x: d.x, y: d.y + s * 0.95))
-                    context.fill(leaf, with: .color(tint))
-                } else if d.kind == 3 {
-                    var star = Path()
-                    for i in 0..<10 {
-                        let angle = -CGFloat.pi / 2 + CGFloat(i) * CGFloat.pi / 5
-                        let r = (i % 2 == 0) ? s * 1.1 : s * 0.48
-                        let point = CGPoint(x: d.x + cos(angle) * r, y: d.y + sin(angle) * r)
-                        if i == 0 { star.move(to: point) } else { star.addLine(to: point) }
-                    }
-                    star.closeSubpath()
-                    context.fill(star, with: .color(tint))
-                } else {
-                    var sparkle = Path()
-                    sparkle.move(to: CGPoint(x: d.x, y: d.y - s * 1.25))
-                    sparkle.addQuadCurve(to: CGPoint(x: d.x + s * 1.25, y: d.y),
-                                         control: CGPoint(x: d.x, y: d.y))
-                    sparkle.addQuadCurve(to: CGPoint(x: d.x, y: d.y + s * 1.25),
-                                         control: CGPoint(x: d.x, y: d.y))
-                    sparkle.addQuadCurve(to: CGPoint(x: d.x - s * 1.25, y: d.y),
-                                         control: CGPoint(x: d.x, y: d.y))
-                    sparkle.addQuadCurve(to: CGPoint(x: d.x, y: d.y - s * 1.25),
-                                         control: CGPoint(x: d.x, y: d.y))
-                    context.fill(sparkle, with: .color(tint))
+                let petalRadius = s * 0.42
+                let ringRadius = s * 0.72
+                let rotation = CGFloat(d.id) * 0.28
+                for petal in 0..<5 {
+                    let angle = -CGFloat.pi / 2 + rotation
+                        + CGFloat(petal) * 2 * CGFloat.pi / 5
+                    let px = d.x + cos(angle) * ringRadius
+                    let py = d.y + sin(angle) * ringRadius
+                    let rect = CGRect(x: px - petalRadius,
+                                      y: py - petalRadius,
+                                      width: petalRadius * 2,
+                                      height: petalRadius * 2)
+                    context.fill(Path(ellipseIn: rect),
+                                 with: .color(petalColor.opacity(d.opacity)))
                 }
+                let centerRadius = s * 0.38
+                context.fill(Path(ellipseIn: CGRect(x: d.x - centerRadius,
+                                                    y: d.y - centerRadius,
+                                                    width: centerRadius * 2,
+                                                    height: centerRadius * 2)),
+                             with: .color(centerColor.opacity(min(0.85, d.opacity + 0.16))))
             }
         }
         .allowsHitTesting(false)
