@@ -27,8 +27,6 @@ struct ReaderView: View {
 
     @State private var showWordList = false
     @State private var activeWord: WordCard?
-    @State private var elapsed = 0
-    @State private var timer: Timer?
     private let speech = AVSpeechSynthesizer()
 
     private var article: Article? { app.offline.article(id: articleID) }
@@ -170,9 +168,7 @@ struct ReaderView: View {
                     .environmentObject(app)
             }
         }
-        .onAppear(perform: startTimer)
         .onDisappear {
-            stopTimer()
             speech.stopSpeaking(at: .immediate)
         }
     }
@@ -258,8 +254,13 @@ struct ReaderView: View {
                 onSave: { text in
                     app.store.saveUserTranslation(articleID: part.articleId,
                                                   partOrder: part.order, translation: text)
+                    // 「已读」= 真正写过自译：只在保存非空译文时标记，打开浏览不计入。
+                    if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        app.store.markRead(articleID: part.articleId, seconds: 0)
+                    }
+                    app.refresh()
                     app.showToast(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                                  ? "已清除这段译文" : "已保存到本机")
+                                  ? "已清除这段译文" : "已保存到本机 · 已标记读过")
                 },
                 onSpeak: { speak(part.en) },
                 onCopy: { text, label in
@@ -317,30 +318,6 @@ struct ReaderView: View {
 
     private func isWordCollected(_ key: String, lemma: String) -> Bool {
         collectedWords.contains(key) || collectedWords.contains(lemma)
-    }
-
-    private func startTimer() {
-        elapsed = 0
-        timer?.invalidate()
-        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
-            DispatchQueue.main.async {
-                elapsed += 1
-                if elapsed == 10 {
-                    app.store.markRead(articleID: articleID, seconds: 10)
-                    app.refresh()
-                }
-                if elapsed >= 60 { timer?.invalidate() }
-            }
-        }
-    }
-
-    private func stopTimer() {
-        timer?.invalidate()
-        timer = nil
-        if elapsed >= 3 {
-            app.store.markRead(articleID: articleID, seconds: elapsed)
-            app.refresh()
-        }
     }
 
     private func speak(_ text: String) {

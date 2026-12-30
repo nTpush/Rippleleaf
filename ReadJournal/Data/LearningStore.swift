@@ -18,6 +18,18 @@ final class LearningStore {
         self.db = try SQLiteHandle(path: path, readOnly: false)
         try createSchema()
         ensureFirstUseDate()
+        migrateReadSemanticsV2()
+    }
+
+    /// 已读口径改为「写过自译才算读过」：清理旧版按停留时长误标的已读记录，
+    /// 让这些练段重新回到每日轮换；只迁移一次。
+    private func migrateReadSemanticsV2() {
+        guard stringSetting("read_semantics_v2") != "done" else { return }
+        try? db.execute("""
+            DELETE FROM read_history
+            WHERE article_id NOT IN (SELECT DISTINCT article_id FROM user_translations)
+            """)
+        setStringSetting("read_semantics_v2", "done")
     }
 
     /// 首次打开日期只记一次，用于首页「第 N 天」印章；不上传。
@@ -309,7 +321,7 @@ final class LearningStore {
 
     // MARK: - 手帐集
 
-    /// 今天读完的第一篇文章（read_at 最早的一条；约读满 10 秒才记为已读）。
+    /// 今天「读过」的第一篇文章（read_at 最早的一条；保存过自译才算读过）。
     func todayFirstReadArticleID() -> Int? {
         db.query("""
             SELECT article_id FROM read_history

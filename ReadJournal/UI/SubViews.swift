@@ -82,7 +82,7 @@ struct ReadHistoryView: View {
 
                 if records.isEmpty {
                     JournalEmptyState(title: "还没有阅读记录",
-                                      message: "打开练段练习几秒后，会自动记在这里。")
+                                      message: "在练段里写下自己的翻译并保存后，会自动记在这里。")
                 }
 
                 ForEach(records) { record in
@@ -92,7 +92,9 @@ struct ReadHistoryView: View {
                                 VStack(alignment: .leading, spacing: 8) {
                                     HStack(spacing: 8) {
                                         TagChip(String(record.readAt.prefix(10)))
-                                        Text("\(article.wordCount) 词 · 累计 \(max(1, record.seconds / 60)) 分钟")
+                                        Text(record.seconds > 0
+                                             ? "\(article.wordCount) 词 · 累计 \(max(1, record.seconds / 60)) 分钟"
+                                             : "\(article.wordCount) 词 · 写过自译")
                                             .font(.caption)
                                             .foregroundStyle(Theme.sub)
                                     }
