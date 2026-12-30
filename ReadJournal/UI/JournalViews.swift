@@ -181,9 +181,19 @@ enum JournalWordTree {
         let x: CGFloat
         let y: CGFloat
         let width: CGFloat
+        let height: CGFloat
         let fontSize: CGFloat
         let rotation: Double
         let colorIndex: Int
+    }
+
+    struct Decoration: Identifiable {
+        let id: Int
+        let x: CGFloat
+        let y: CGFloat
+        let size: CGFloat
+        let kind: Int
+        let opacity: CGFloat
     }
 
     /// 1 + 2 + 3 + 4×5 = 26 个词位，按词频从高到低自上而下排布。
@@ -227,8 +237,37 @@ enum JournalWordTree {
         return CGFloat(hash % 10_000) / 10_000
     }
 
-    /// 同一篇练段使用稳定随机布局：词宽参与排版，避免长词重叠；
-    /// 字号、颜色、倾角与纵向错位营造贴纸感，预览和导出完全一致。
+    /// 尖树冠在任意高度的半宽，用于文字与小装饰的安全边界。
+    static func outlineHalf(at y: CGFloat) -> CGFloat {
+        if y <= 26 { return 0 }
+        for row in 0..<rowCounts.count {
+            let base = 58 + CGFloat(row) * 38
+            let innerY = base - 14
+            let outerY = base + 14
+            let innerHalf = halfWidth(forRow: row) - 6
+            let outerHalf = halfWidth(forRow: row) + 8
+            if y <= outerY {
+                let t = (y - innerY) / (outerY - innerY)
+                return innerHalf + t * (outerHalf - innerHalf)
+            }
+            if row + 1 < rowCounts.count {
+                let nextInnerY = 58 + CGFloat(row + 1) * 38 - 14
+                let nextInnerHalf = halfWidth(forRow: row + 1) - 6
+                if y <= nextInnerY {
+                    let t = (y - outerY) / (nextInnerY - outerY)
+                    return outerHalf + t * (nextInnerHalf - outerHalf)
+                }
+            }
+        }
+        return 150
+    }
+
+    private static func staggerAmplitude(row: Int) -> CGFloat {
+        row == 0 ? 5 : (row == 1 ? 8 : 11)
+    }
+
+    /// 同一篇练段使用稳定随机布局：词宽参与排版，高低交错但仍自动避让重合与树线；
+    /// 字号、颜色、倾角与错落共同营造手帐贴纸感，预览和导出完全一致。
     static func placements(for nodes: [Node], seed: Int) -> [Placement] {
         var result: [Placement] = []
         var nodeIndex = 0
@@ -245,29 +284,53 @@ enum JournalWordTree {
             }
             let gap: CGFloat = 5
             let half = halfWidth(forRow: row)
-            // 与尖树冠同步收窄，并预留旋转与斜边余量，避免文字碰线。
-            let left = centerX - half + 5
-            let right = centerX + half - 5
+            // 与尖树冠同步收窄，并预留斜边与旋转余量。
+            let left = centerX - half + 7
+            let right = centerX + half - 7
             let available = right - left
             let gaps = gap * CGFloat(max(0, indices.count - 1))
             let naturalTotal = naturalWidths.reduce(0, +) + gaps
-            let fit = min(1, (available - 6) / max(1, naturalTotal))
+            let fit = min(1, (available - 2) / max(1, naturalTotal))
             let widths = naturalWidths.map { $0 * fit }
             let rowWidth = widths.reduce(0, +) + gaps
             let slack = max(0, available - rowWidth)
             var cursor = centerX - rowWidth / 2
             // 整行同步轻微横移，保留随机感，同时不会让相邻单词挤到一起。
             let rowShift = (random(seed: seed, index: indices[0], channel: 1) - 0.5) * min(14, slack)
+            let baseY = 61 + CGFloat(row) * 38
+            let amplitude = staggerAmplitude(row: row)
 
             for (offset, index) in indices.enumerated() {
                 let width = widths[offset]
+                let height = baseFonts[offset] + 6
                 let baseX = cursor + width / 2 + rowShift
                 let x = min(right - width / 2, max(left + width / 2, baseX))
-                let jitterY = (random(seed: seed, index: index, channel: 2) - 0.5) * 8
-                let y = 61 + CGFloat(row) * 38 + jitterY
-                let rotation = Double((random(seed: seed, index: index, channel: 3) - 0.5) * 11)
+                let rotation = Double((random(seed: seed, index: index, channel: 3) - 0.5) * 16)
                 let colorIndex = Int(random(seed: seed, index: index, channel: 4) * 5) % 5
-                result.append(Placement(x: x, y: y, width: width,
+                let sign: CGFloat = ((offset + row) % 2 == 0) ? -1 : 1
+                let magnitude = amplitude * (0.72 + random(seed: seed, index: index, channel: 2) * 0.28)
+                let desiredY = baseY + sign * magnitude
+
+                // 从期望位置向外找不碰树线、不碰已放单词的位置。
+                var chosenY = baseY
+                for delta in [CGFloat(0), 2, -2, 4, -4, 6, -6, 8, -8, 10, -10, 12, -12] {
+                    let candidate = desiredY + delta
+                    guard candidate >= baseY - amplitude - 1,
+                          candidate <= baseY + amplitude + 1 else { continue }
+                    let safeHalf = min(outlineHalf(at: candidate - height / 2),
+                                       outlineHalf(at: candidate + height / 2)) - 3
+                    guard x - width / 2 >= centerX - safeHalf,
+                          x + width / 2 <= centerX + safeHalf else { continue }
+                    let collides = result.contains { other in
+                        abs(x - other.x) < (width + other.width) / 2 + 2 &&
+                        abs(candidate - other.y) < (height + other.height) / 2 + 4
+                    }
+                    if !collides {
+                        chosenY = candidate
+                        break
+                    }
+                }
+                result.append(Placement(x: x, y: chosenY, width: width, height: height,
                                         fontSize: baseFonts[offset], rotation: rotation,
                                         colorIndex: colorIndex))
                 cursor += width + gap
@@ -275,6 +338,45 @@ enum JournalWordTree {
             nodeIndex = end
         }
         return result
+    }
+
+    /// 在词间留白生成 4–5 枚极小的星点/圆点/小叶，自动避让单词、树线与彼此。
+    static func decorations(for placements: [Placement], seed: Int) -> [Decoration] {
+        var candidates: [(x: CGFloat, y: CGFloat, rank: CGFloat)] = []
+        let centerX = canvasWidth / 2
+        for band in 0..<(rowCounts.count - 1) {
+            let baseY = 77 + CGFloat(band) * 38
+            for phase in 0..<2 {
+                for slot in 0..<5 {
+                    let id = band * 10 + phase * 5 + slot
+                    let y = baseY + (phase == 0 ? -4 : 5)
+                        + (random(seed: seed, index: id, channel: 8) - 0.5) * 5
+                    let safeHalf = outlineHalf(at: y) - 12
+                    guard safeHalf > 10 else { continue }
+                    let factor = CGFloat(slot - 2) * 0.30
+                    let x = centerX + factor * safeHalf
+                    let rank = random(seed: seed, index: id, channel: 9)
+                    candidates.append((x, y, rank))
+                }
+            }
+        }
+        var chosen: [Decoration] = []
+        for (id, candidate) in candidates.sorted(by: { $0.rank < $1.rank }).enumerated() {
+            if chosen.count >= 5 { break }
+            let size: CGFloat = 4.0 + random(seed: seed, index: id, channel: 10) * 2.4
+            let clearOfWords = placements.allSatisfy { p in
+                abs(candidate.x - p.x) > p.width / 2 + size + 3 ||
+                abs(candidate.y - p.y) > p.height / 2 + size + 3
+            }
+            let clearOfDecorations = chosen.allSatisfy {
+                hypot($0.x - candidate.x, $0.y - candidate.y) > 28
+            }
+            guard clearOfWords, clearOfDecorations else { continue }
+            chosen.append(Decoration(x: candidate.x, y: candidate.y, size: size,
+                                     kind: id % 4,
+                                     opacity: 0.52 + random(seed: seed, index: id, channel: 11) * 0.16))
+        }
+        return chosen
     }
 
     static func ink(for placement: Placement) -> Color {
@@ -331,10 +433,12 @@ struct JournalTreeCardView: View {
                 JournalDashedLine()
 
                 ZStack(alignment: .topLeading) {
+                    let placements = JournalWordTree.placements(for: nodes, seed: article.id)
+                    let decorations = JournalWordTree.decorations(for: placements, seed: article.id)
                     treeOutline
+                    wordTreeDecorations(decorations)
                     DecorSticker(name: "stickers/star_smile", width: 22)
                         .position(x: JournalWordTree.canvasWidth / 2, y: 14)
-                    let placements = JournalWordTree.placements(for: nodes, seed: article.id)
                     ForEach(Array(nodes.enumerated()), id: \.element.id) { index, node in
                         let placement = placements[index]
                         Text(node.surface)
@@ -443,6 +547,62 @@ struct JournalTreeCardView: View {
             context.stroke(right, with: .color(Theme.mint), style: style)
             context.stroke(trunkEdge, with: .color(Theme.accent.opacity(0.75)), style: style)
             context.stroke(bottom, with: .color(Theme.mint), style: style)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// 词间零星星点：四角微光、小圆点、小叶与五角星，低透明度不抢英文。
+    private func wordTreeDecorations(_ decorations: [JournalWordTree.Decoration]) -> some View {
+        Canvas { context, _ in
+            for d in decorations {
+                let color: Color
+                switch d.kind {
+                case 0: color = Theme.butter
+                case 1: color = Theme.accent
+                case 2: color = Theme.mint
+                default: color = Theme.lav
+                }
+                let tint = color.opacity(d.opacity)
+                let s = d.size
+                if d.kind == 1 {
+                    context.fill(Path(ellipseIn: CGRect(x: d.x - s * 0.42,
+                                                        y: d.y - s * 0.42,
+                                                        width: s * 0.84,
+                                                        height: s * 0.84)),
+                                 with: .color(tint))
+                } else if d.kind == 2 {
+                    var leaf = Path()
+                    leaf.move(to: CGPoint(x: d.x - s, y: d.y))
+                    leaf.addQuadCurve(to: CGPoint(x: d.x + s, y: d.y),
+                                      control: CGPoint(x: d.x, y: d.y - s * 0.95))
+                    leaf.addQuadCurve(to: CGPoint(x: d.x - s, y: d.y),
+                                      control: CGPoint(x: d.x, y: d.y + s * 0.95))
+                    context.fill(leaf, with: .color(tint))
+                } else if d.kind == 3 {
+                    var star = Path()
+                    for i in 0..<10 {
+                        let angle = -CGFloat.pi / 2 + CGFloat(i) * CGFloat.pi / 5
+                        let r = (i % 2 == 0) ? s * 1.1 : s * 0.48
+                        let point = CGPoint(x: d.x + cos(angle) * r, y: d.y + sin(angle) * r)
+                        if i == 0 { star.move(to: point) } else { star.addLine(to: point) }
+                    }
+                    star.closeSubpath()
+                    context.fill(star, with: .color(tint))
+                } else {
+                    var sparkle = Path()
+                    sparkle.move(to: CGPoint(x: d.x, y: d.y - s * 1.25))
+                    sparkle.addQuadCurve(to: CGPoint(x: d.x + s * 1.25, y: d.y),
+                                         control: CGPoint(x: d.x, y: d.y))
+                    sparkle.addQuadCurve(to: CGPoint(x: d.x, y: d.y + s * 1.25),
+                                         control: CGPoint(x: d.x, y: d.y))
+                    sparkle.addQuadCurve(to: CGPoint(x: d.x - s * 1.25, y: d.y),
+                                         control: CGPoint(x: d.x, y: d.y))
+                    sparkle.addQuadCurve(to: CGPoint(x: d.x, y: d.y - s * 1.25),
+                                         control: CGPoint(x: d.x, y: d.y))
+                    context.fill(sparkle, with: .color(tint))
+                }
+            }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
