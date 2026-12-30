@@ -192,6 +192,10 @@ enum JournalWordTree {
     static let canvasWidth: CGFloat = 320
     static let canvasHeight: CGFloat = 404
 
+    static func halfWidth(forRow row: Int) -> CGFloat {
+        min(146, 44 + CGFloat(row) * 17)
+    }
+
     /// 从手帐英文摘录提取词面：去重、按字母数过滤 ≤3、按频次降序取 26 个。
     /// 单词树只展示英文，不读取或展示词典中文释义。
     static func nodes(from excerpt: String) -> [Node] {
@@ -235,9 +239,10 @@ enum JournalWordTree {
                 return max(28, length * baseFonts[offset] * 0.58 + 7)
             }
             let gap: CGFloat = 5
-            let half = min(146, 38 + CGFloat(row) * 18)
-            let left = centerX - half + 5
-            let right = centerX + half - 5
+            let half = halfWidth(forRow: row)
+            // 文字边界比树冠折线再内收 18pt，旋转后也不会碰到树线。
+            let left = centerX - half + 18
+            let right = centerX + half - 18
             let available = right - left
             let gaps = gap * CGFloat(max(0, indices.count - 1))
             let naturalTotal = naturalWidths.reduce(0, +) + gaps
@@ -376,28 +381,32 @@ struct JournalTreeCardView: View {
         }
     }
 
-    /// 松枝轮廓与树干：手绘感折线 + 波浪底边，颜色取自手帐主题。
+    /// 松枝轮廓与树干：所有边线留在画布内，文字安全区与树线分开。
     private var treeOutline: some View {
         Canvas { context, _ in
             let cx = JournalWordTree.canvasWidth / 2
+            let bottomY: CGFloat = 346
+            let edge: CGFloat = 150
             var left = Path()
             left.move(to: CGPoint(x: cx, y: 32))
             for row in 0..<JournalWordTree.rowCounts.count {
-                let half = 32 + CGFloat(row) * 18.5
+                let half = JournalWordTree.halfWidth(forRow: row)
                 let y = 48 + CGFloat(row) * 39
-                left.addLine(to: CGPoint(x: cx - half + 8, y: y - 14))
+                left.addLine(to: CGPoint(x: cx - half + 6, y: y - 14))
                 left.addLine(to: CGPoint(x: cx - half - 8, y: y + 14))
             }
+            left.addLine(to: CGPoint(x: cx - edge, y: bottomY))
+
             var right = Path()
             right.move(to: CGPoint(x: cx, y: 32))
             for row in 0..<JournalWordTree.rowCounts.count {
-                let half = 32 + CGFloat(row) * 18.5
+                let half = JournalWordTree.halfWidth(forRow: row)
                 let y = 48 + CGFloat(row) * 39
-                right.addLine(to: CGPoint(x: cx + half - 8, y: y - 14))
+                right.addLine(to: CGPoint(x: cx + half - 6, y: y - 14))
                 right.addLine(to: CGPoint(x: cx + half + 8, y: y + 14))
             }
-            let bottomY: CGFloat = 346
-            let edge = 32 + CGFloat(JournalWordTree.rowCounts.count - 1) * 18.5 + 8
+            right.addLine(to: CGPoint(x: cx + edge, y: bottomY))
+
             var bottom = Path()
             bottom.move(to: CGPoint(x: cx - edge, y: bottomY))
             for i in 0..<8 {
@@ -406,20 +415,28 @@ struct JournalTreeCardView: View {
                 bottom.addQuadCurve(to: CGPoint(x: x1, y: bottomY),
                                     control: CGPoint(x: (x0 + x1) / 2, y: bottomY + (i % 2 == 0 ? 10 : -6)))
             }
-            // 向下自然变宽的完整树干，底部圆润且保留画布留白。
-            var trunk = Path()
-            trunk.move(to: CGPoint(x: cx - 20, y: bottomY + 2))
-            trunk.addLine(to: CGPoint(x: cx - 28, y: 390))
-            trunk.addQuadCurve(to: CGPoint(x: cx + 28, y: 390),
-                               control: CGPoint(x: cx, y: 398))
-            trunk.addLine(to: CGPoint(x: cx + 20, y: bottomY + 2))
-            trunk.closeSubpath()
+
+            // 树干从波浪底边后方延伸；顶边不重复描线，避免与波浪线互压。
+            var trunkFill = Path()
+            trunkFill.move(to: CGPoint(x: cx - 20, y: bottomY - 4))
+            trunkFill.addLine(to: CGPoint(x: cx - 28, y: 390))
+            trunkFill.addQuadCurve(to: CGPoint(x: cx + 28, y: 390),
+                                   control: CGPoint(x: cx, y: 398))
+            trunkFill.addLine(to: CGPoint(x: cx + 20, y: bottomY - 4))
+            trunkFill.closeSubpath()
+            var trunkEdge = Path()
+            trunkEdge.move(to: CGPoint(x: cx - 20, y: bottomY - 4))
+            trunkEdge.addLine(to: CGPoint(x: cx - 28, y: 390))
+            trunkEdge.addQuadCurve(to: CGPoint(x: cx + 28, y: 390),
+                                   control: CGPoint(x: cx, y: 398))
+            trunkEdge.addLine(to: CGPoint(x: cx + 20, y: bottomY - 4))
+
             let style = StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round)
+            context.fill(trunkFill, with: .color(Theme.accent.opacity(0.14)))
             context.stroke(left, with: .color(Theme.mint), style: style)
             context.stroke(right, with: .color(Theme.mint), style: style)
+            context.stroke(trunkEdge, with: .color(Theme.accent.opacity(0.75)), style: style)
             context.stroke(bottom, with: .color(Theme.mint), style: style)
-            context.fill(trunk, with: .color(Theme.accent.opacity(0.14)))
-            context.stroke(trunk, with: .color(Theme.accent.opacity(0.75)), style: style)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
