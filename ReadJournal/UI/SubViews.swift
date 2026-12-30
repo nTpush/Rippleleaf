@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
 import UserNotifications
 
@@ -194,6 +195,8 @@ struct TodosView: View {
 // MARK: - 设置与数据
 
 struct SettingsView: View {
+    private static let contactEmail = "1095950397@qq.com"
+
     @EnvironmentObject private var app: AppState
     @State private var decorOn = true
     @State private var notifyOn = true
@@ -256,6 +259,32 @@ struct SettingsView: View {
                 }
             } header: {
                 Text("关于离线包")
+            }
+
+            Section {
+                Button {
+                    UIPasteboard.general.string = Self.contactEmail
+                    app.showToast("已复制联系邮箱")
+                } label: {
+                    Label("复制联系邮箱", systemImage: "doc.on.doc")
+                }
+                Button {
+                    guard let url = URL(string: "mailto:\(Self.contactEmail)?subject=慢译手帐%20反馈") else {
+                        return
+                    }
+                    if UIApplication.shared.canOpenURL(url) {
+                        UIApplication.shared.open(url)
+                    } else {
+                        UIPasteboard.general.string = Self.contactEmail
+                        app.showToast("未配置邮件 App，已复制邮箱")
+                    }
+                } label: {
+                    Label("打开邮件反馈", systemImage: "envelope")
+                }
+            } header: {
+                Text("联系与反馈")
+            } footer: {
+                Text("邮箱：\(Self.contactEmail)。App 完全离线，不会自动发送任何数据；邮件由系统邮件 App 处理，也可以复制邮箱自行发送。")
             }
 
             if let importedError {
