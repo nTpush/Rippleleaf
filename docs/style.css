@@ -209,6 +209,20 @@ hr {
   margin-bottom: 8px;
 }
 
+.license {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: rgba(255, 253, 249, 0.85);
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  overflow-x: auto;
+}
+
 @media (max-width: 520px) {
   .wrap { padding: 18px 14px 48px; }
   .card { padding: 20px 18px; }

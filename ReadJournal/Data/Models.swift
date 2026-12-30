@@ -35,6 +35,11 @@ struct LookupResult: Hashable {
     let translation: String
     let matchType: String
     let hasZh: Bool
+    var phonetic: String = ""
+    var definition: String = ""
+    var bnc: Int = 0
+    var frq: Int = 0
+    var tag: String = ""
 
     var isExact: Bool { matchType == "dict_exact" }
     var isLemmaForm: Bool { surface.lowercased() != lemma.lowercased() }

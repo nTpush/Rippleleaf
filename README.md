@@ -33,7 +33,7 @@
 - [x] 中文显示名、副标题、关键词、应用描述（见 `docs/01_商店信息.md`）
 - [x] 确认 App Store 审核联系邮箱与隐私政策联系邮箱（1095950397@qq.com）
 - [x] 隐私政策说明（见 `docs/privacy.html` 与 `docs/03_隐私政策.md`）
-- [x] 第三方素材 / 字体许可（137 张贴图原创 CC0-1.0；英文素材为公版文本，见 `ReadJournal/Resources/asset_index.json` 与 `docs/02_审核备注与合规说明.md`）
+- [x] 第三方素材 / 字体许可（137 张贴图原创 CC0-1.0；英文素材为公版文本；单词释义来自 ECDICT MIT，见 `docs/third-party.html`、`ReadJournal/Resources/asset_index.json` 与 `docs/02_审核备注与合规说明.md`）
 - [x] 审核备注中说明「纯离线单机，无需联网权限」（见 `docs/02_审核备注与合规说明.md`）
 
 ## 4. 目录约定

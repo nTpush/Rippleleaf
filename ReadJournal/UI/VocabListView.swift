@@ -100,6 +100,13 @@ struct VocabListView: View {
                         .font(.caption)
                         .foregroundStyle(Theme.accent)
                 }
+                if !item.displayTranslation.isEmpty {
+                    Text(item.displayTranslation)
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.ink)
+                        .lineSpacing(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if let example = item.example, !example.isEmpty {
                     Text(example)
                         .font(.subheadline)

@@ -26,6 +26,7 @@ struct ReaderView: View {
     }
 
     @State private var showWordList = false
+    @State private var activeWord: WordCard?
     @State private var elapsed = 0
     @State private var timer: Timer?
     private let speech = AVSpeechSynthesizer()
@@ -106,7 +107,7 @@ struct ReaderView: View {
                                 }
                             }
 
-                            Text("本 App 不提供译文校对，可复制英文或自己的译文后，自行对照核对")
+                            Text("本 App 不提供整段参考译文或译文校对，可复制英文或自己的译文后，自行对照核对")
                                 .font(.caption)
                                 .foregroundStyle(Theme.sub)
                                 .multilineTextAlignment(.center)
@@ -136,6 +137,18 @@ struct ReaderView: View {
         }
         .navigationTitle(article?.title ?? "自译练习")
         .navigationBarTitleDisplayMode(.inline)
+        .safeAreaInset(edge: .bottom) {
+            if let activeWord {
+                WordMeaningCard(
+                    item: activeWord,
+                    lookup: app.offline.lookup(activeWord.surface),
+                    onClose: { self.activeWord = nil },
+                    onSpeak: { speak(activeWord.surface) }
+                )
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: activeWord?.surface)
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
@@ -251,10 +264,13 @@ struct ReaderView: View {
         }
     }
 
-    /// 点词收藏到生词本，再点一次取消收藏；不展示中文释义，例句取自当前练段。
+    /// 点词展示单词级释义并收藏到生词本，再点一次取消收藏；例句取自当前练段。
     private func collectWord(_ surface: String, articleID: Int) {
         let key = surface.lowercased()
-        let lemma = app.offline.lookup(key)?.lemma.lowercased() ?? key
+        let lookup = app.offline.lookup(key)
+        let lemma = lookup?.lemma.lowercased() ?? key
+        let example = TextTokenizer.exampleSentence(for: surface, in: parts)
+        activeWord = WordCard(surface: surface, example: example)
         if let existing = app.store.vocabItem(key)
             ?? app.store.allVocab().first(where: { $0.lemma.lowercased() == lemma }) {
             app.store.removeWord(existing.surface)
@@ -264,9 +280,9 @@ struct ReaderView: View {
         }
         let item = SRSEngine.makeNew(
             surface: key,
-            lemma: lemma,
-            translation: "",
-            example: TextTokenizer.exampleSentence(for: surface, in: parts),
+            lemma: lookup?.lemma ?? key,
+            translation: lookup?.translation ?? "",
+            example: example,
             articleID: articleID
         )
         if app.store.addWord(item) {
@@ -316,7 +332,100 @@ struct ReaderView: View {
     }
 }
 
-/// 纯英文段落 + 读者自译区：不提供对照译文，由读者自己写翻译并保存到本机。
+/// 点词弹出的词义小卡：单词级释义来自 ECDICT，不提供整段参考译文。
+struct WordCard: Identifiable, Hashable {
+    let surface: String
+    let example: String?
+    var id: String { surface.lowercased() }
+}
+
+private struct WordMeaningCard: View {
+    let item: WordCard
+    let lookup: LookupResult?
+    let onClose: () -> Void
+    let onSpeak: () -> Void
+
+    private var freqText: String? {
+        guard let lookup else { return nil }
+        let n = lookup.bnc > 0 ? lookup.bnc : lookup.frq
+        guard n > 0 else { return nil }
+        return lookup.bnc > 0 ? "BNC \(n)" : "词频 \(n)"
+    }
+
+    var body: some View {
+        HandDrawnCard(style: .cream, seed: 2440,
+                      padding: EdgeInsets(top: 12, leading: 14, bottom: 12, trailing: 14)) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(item.surface)
+                        .font(.title3.weight(.bold))
+                        .foregroundStyle(Theme.ink)
+                        .minimumScaleFactor(0.7)
+                    if let phonetic = lookup?.phonetic, !phonetic.isEmpty {
+                        Text(phonetic)
+                            .font(.caption)
+                            .foregroundStyle(Theme.sub)
+                            .lineLimit(1)
+                    }
+                    if let freqText {
+                        TagChip(freqText, tone: .mint)
+                    }
+                    Spacer(minLength: 4)
+                    JournalIconButton(systemName: "speaker.wave.2", label: "朗读 \(item.surface)") {
+                        onSpeak()
+                    }
+                    Button(action: onClose) {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.title3)
+                            .foregroundStyle(Theme.sub)
+                            .frame(minWidth: 36, minHeight: 36)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("关闭词义卡")
+                }
+
+                if let lookup, !lookup.translation.isEmpty {
+                    Text(lookup.translation)
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.ink)
+                        .lineSpacing(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .lineLimit(3)
+                } else if let def = lookup?.definition, !def.isEmpty {
+                    Text(def)
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.ink)
+                        .lineSpacing(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .lineLimit(2)
+                } else {
+                    Text("离线词典暂未收录该词，可自行查证并记在生词本里。")
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.sub)
+                }
+
+                if let example = item.example, !example.isEmpty {
+                    Text(example)
+                        .font(.caption)
+                        .foregroundStyle(Theme.sub)
+                        .lineSpacing(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .lineLimit(2)
+                }
+
+                HStack(spacing: 6) {
+                    Text("单词释义来自 ECDICT · 仅供参考")
+                        .font(.caption2)
+                        .foregroundStyle(Theme.sub)
+                    Spacer(minLength: 0)
+                }
+            }
+        }
+        .background(JournalBackground().ignoresSafeArea(edges: .bottom))
+    }
+}
+
+/// 纯英文段落 + 读者自译区：不提供整段参考译文，由读者自己写翻译并保存到本机。
 private struct ParagraphSelfTranslationCard: View {
     let part: ArticlePart
     let db: OfflineDB
@@ -443,7 +552,7 @@ private struct ParagraphSelfTranslationCard: View {
 
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 10) {
-                        Text("点词收藏 / 再点取消 · 下划线为已收生词")
+                        Text("点词看释义并收藏 / 再点取消 · 下划线为已收生词")
                             .font(.caption)
                             .foregroundStyle(Theme.sub)
                             .fixedSize(horizontal: false, vertical: true)
@@ -453,7 +562,7 @@ private struct ParagraphSelfTranslationCard: View {
                         editButton
                     }
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("点词收藏 / 再点取消 · 下划线为已收生词")
+                        Text("点词看释义并收藏 / 再点取消 · 下划线为已收生词")
                             .font(.caption)
                             .foregroundStyle(Theme.sub)
                             .fixedSize(horizontal: false, vertical: true)

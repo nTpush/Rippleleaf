@@ -197,6 +197,7 @@ struct SettingsView: View {
     @State private var notifyOn = true
     @State private var showExport = false
     @State private var showImport = false
+    @State private var showNotices = false
     @State private var importedError: String?
 
     var body: some View {
@@ -246,7 +247,11 @@ struct SettingsView: View {
             Section {
                 LabeledContent("离线包版本", value: app.offline.bundleVersion)
                 LabeledContent("练段", value: "\(app.offline.totalArticleCount()) 段")
+                LabeledContent("单词释义", value: "\(app.offline.totalDictionaryCount()) 条 · ECDICT")
                 LabeledContent("运行方式", value: "纯本地 · 无网络请求")
+                Button { showNotices = true } label: {
+                    Label("第三方许可与内容来源", systemImage: "doc.text")
+                }
             } header: {
                 Text("关于离线包")
             }
@@ -269,6 +274,9 @@ struct SettingsView: View {
         .onAppear {
             decorOn = app.store.stringSetting("decor_enabled", default: "1") == "1"
             notifyOn = app.store.stringSetting("notify_enabled", default: "1") == "1"
+        }
+        .sheet(isPresented: $showNotices) {
+            NavigationStack { ThirdPartyNoticesView() }
         }
         .sheet(isPresented: $showExport) {
             let snapshot = app.store.exportSnapshot(bundleVersion: app.offline.bundleVersion)
@@ -397,5 +405,93 @@ extension JSONEncoder {
 
     static func prettyEncoded<T: Encodable>(_ value: T) throws -> Data {
         try prettyEncoded.encode(value)
+    }
+}
+
+// MARK: - 第三方许可与内容来源
+
+struct ThirdPartyNoticesView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        JournalScroll {
+            VStack(alignment: .leading, spacing: 16) {
+                HandDrawnCard(style: .cream, seed: 2201) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("内容来源与许可").font(.headline).foregroundStyle(Theme.ink)
+                        Text("本 App 的英文练段、单词释义与插图分别来自以下来源，全部离线打包，不联网请求。")
+                            .font(.subheadline).foregroundStyle(Theme.sub)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                noticeCard("ECDICT 英汉双解词典数据", """
+                来源：https://github.com/skywind3000/ECDICT
+                用途：点词时提供单词级中文释义、英文释义、音标与词频；仅收录本 App 练段中出现的词条，不打包整段译文。
+                许可：MIT License，Copyright (c) 2025 Linwei
+                """, license: """
+                MIT License
+
+                Copyright (c) 2025 Linwei
+
+                Permission is hereby granted, free of charge, to any person obtaining a copy
+                of this software and associated documentation files (the "Software"), to deal
+                in the Software without restriction, including without limitation the rights
+                to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+                copies of the Software, and to permit persons to whom the Software is
+                furnished to do so, subject to the following conditions:
+
+                The above copyright notice and this permission notice shall be included in all
+                copies or substantial portions of the Software.
+
+                THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+                IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+                FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+                AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+                LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+                OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+                SOFTWARE.
+                """)
+                noticeCard("公版英文原文", """
+                来源：Project Gutenberg 公有领域文本（简·奥斯汀、查尔斯·狄更斯作品），已按许可要求移除项目头尾、商标与授权声明，并拆分为 20–120 词独立练段。
+                说明：本 App 不提供整段参考译文或译文校对，用户自译内容仅保存在本机。
+                """, license: nil)
+                noticeCard("插画与贴图", """
+                来源：本 App 内 137 张贴纸、装饰与 App 图标均由项目脚本原创绘制，以 CC0-1.0 释出。
+                """, license: nil)
+                Text("词典释义为单词级参考，不含整段参考译文；如发现释义与环境不符，请以上下文和权威词典为准。")
+                    .font(.caption).foregroundStyle(Theme.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .navigationTitle("第三方许可")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button("完成") { dismiss() }
+            }
+        }
+    }
+
+    private func noticeCard(_ title: String, _ body: String, license: String?) -> some View {
+        HandDrawnCard(style: .white, seed: 2210 + title.count) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(title).font(.subheadline.weight(.bold)).foregroundStyle(Theme.ink)
+                Text(body).font(.caption).foregroundStyle(Theme.sub)
+                    .lineSpacing(3).fixedSize(horizontal: false, vertical: true)
+                if let license {
+                    ScrollView {
+                        Text(license)
+                            .font(.system(size: 10, design: .monospaced))
+                            .foregroundStyle(Theme.sub)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .frame(maxHeight: 190)
+                    .padding(8)
+                    .background(Theme.soft.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
+                }
+            }
+        }
     }
 }

@@ -17,19 +17,44 @@ final class OfflineDB {
         self.bundleVersion = db.scalarString("SELECT value FROM config WHERE key='articlecount'") ?? "v1.0"
     }
 
-    // MARK: - 查词（仅词形还原，无中文释义）
+    // MARK: - 查词（ECDICT 单词级释义，仅离线词面；不提供整段参考译文）
 
     func lookup(_ surface: String) -> LookupResult? {
-        let key = surface.lowercased().trimmingCharacters(in: .letters.inverted)
+        let raw = surface.lowercased().replacingOccurrences(of: "’", with: "'")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let key = raw.trimmingCharacters(in: CharacterSet(charactersIn: "'"))
         guard !key.isEmpty else { return nil }
+        if let r = db.query("""
+            SELECT d.word, d.phonetic, d.definition, d.translation, d.bnc, d.frq, d.tag
+            FROM dict_forms f JOIN dict_entries d ON d.word=f.word
+            WHERE f.surface=? LIMIT 1
+            """, [.text(key)]).first {
+            let lemma = r.string("word") ?? key
+            let zh = r.string("translation") ?? ""
+            return LookupResult(
+                surface: key,
+                lemma: lemma,
+                translation: zh,
+                matchType: "dict_exact",
+                hasZh: !zh.isEmpty,
+                phonetic: r.string("phonetic") ?? "",
+                definition: r.string("definition") ?? "",
+                bnc: r.int("bnc"),
+                frq: r.int("frq"),
+                tag: r.string("tag") ?? ""
+            )
+        }
+        // 兼容旧词形索引
+        let fallbackKey = key.trimmingCharacters(in: .letters.inverted)
+        guard !fallbackKey.isEmpty else { return nil }
         let rows = db.query(
             "SELECT surface, lemma, translation, match_type, has_zh FROM lemma_index WHERE surface=? LIMIT 1",
-            [.text(key)]
+            [.text(fallbackKey)]
         )
         guard let r = rows.first else { return nil }
         return LookupResult(
-            surface: key,
-            lemma: r.string("lemma") ?? key,
+            surface: fallbackKey,
+            lemma: r.string("lemma") ?? fallbackKey,
             translation: "",
             matchType: r.string("match_type") ?? "dict_exact",
             hasZh: false
@@ -101,7 +126,9 @@ final class OfflineDB {
     func dailyQuote(dayKey: String) -> (en: String, zh: String?)? { nil }
 
     func totalArticleCount() -> Int { db.scalarInt("SELECT count(*) FROM exercises") }
-    func totalDictionaryCount() -> Int { 0 }
+    func totalDictionaryCount() -> Int {
+        db.scalarInt("SELECT count(*) FROM dict_entries")
+    }
 }
 
 // MARK: - 行映射
