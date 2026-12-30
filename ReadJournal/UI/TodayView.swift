@@ -3,7 +3,11 @@ import SwiftUI
 struct TodayView: View {
     @EnvironmentObject private var app: AppState
     @Environment(\.navigationPath) private var navPath
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var journalInput: JournalPreviewInput?
+    @State private var journalBreathe = false
+    @State private var journalWiggle = false
+    @State private var journalTapPulse = false
 
     private var dateText: String {
         let components = LocalDay.calendar.dateComponents([.month, .day, .weekday], from: Date())
@@ -127,23 +131,19 @@ struct TodayView: View {
         }
     }
 
-    /// 「今日手帐」按钮：把今天完成的第一段练习做成小手帐。
+    /// 「今日手帐」按钮：贴纸轻晃 + 柔光呼吸，点按轻弹后弹出小手帐预览。
     /// 今天还没有已读练段时保持可点但置灰，点击给出引导提示。
     private var journalButton: some View {
         let hasFirst = app.store.todayFirstReadArticleID() != nil
+        let glow = hasFirst ? (journalBreathe ? 0.32 : 0.05) : (journalBreathe ? 0.10 : 0.0)
         return Button {
-            if let articleID = app.store.todayFirstReadArticleID() {
-                let match = plans.first { $0.articleID == articleID }
-                let allowed = match?.allowedParts
-                journalInput = JournalPreviewInput(articleID: articleID,
-                                                   dateKey: LocalDay.key(),
-                                                   allowedParts: allowed)
-            } else {
-                app.showToast("先完成今天的第一段练习吧")
-            }
+            pressJournalButton()
         } label: {
             VStack(spacing: 3) {
-                DecorSticker(name: "stickers/sparkle_card", width: 22)
+                DecorSticker(name: "stickers/sparkle_card", width: 22,
+                             rotation: journalWiggle ? 9 : -9)
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 1.35).repeatForever(autoreverses: true),
+                               value: journalWiggle)
                 Text("今日手帐")
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(hasFirst ? Theme.accent : Theme.sub)
@@ -151,11 +151,56 @@ struct TodayView: View {
             .frame(width: 64, height: 56)
             .background(hasFirst ? Theme.soft : Color.white.opacity(0.6),
                         in: RoundedRectangle(cornerRadius: 10))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(Theme.butter.opacity(glow))
+                    .allowsHitTesting(false)
+            )
             .overlay(RoundedRectangle(cornerRadius: 10)
                 .stroke(hasFirst ? Theme.stroke.opacity(0.85) : Theme.line, lineWidth: 1))
+            .shadow(color: Theme.butter.opacity(hasFirst ? glow * 1.5 : 0),
+                    radius: journalBreathe && hasFirst ? 10 : 3,
+                    y: journalBreathe && hasFirst ? 2 : 0)
+            .scaleEffect(journalTapPulse ? 0.92 : 1)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 2.1).repeatForever(autoreverses: true),
+                       value: journalBreathe)
+            .animation(reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.55),
+                       value: journalTapPulse)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("生成今日手帐")
+        .onAppear {
+            guard !reduceMotion else { return }
+            journalBreathe = true
+            journalWiggle = true
+        }
+    }
+
+    private func pressJournalButton() {
+        guard !reduceMotion else {
+            openJournalPreview()
+            return
+        }
+        withAnimation(.spring(response: 0.22, dampingFraction: 0.55)) {
+            journalTapPulse = true
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) {
+            withAnimation(.spring(response: 0.28, dampingFraction: 0.7)) {
+                journalTapPulse = false
+            }
+            openJournalPreview()
+        }
+    }
+
+    private func openJournalPreview() {
+        if let articleID = app.store.todayFirstReadArticleID() {
+            let match = plans.first { $0.articleID == articleID }
+            journalInput = JournalPreviewInput(articleID: articleID,
+                                               dateKey: LocalDay.key(),
+                                               allowedParts: match?.allowedParts)
+        } else {
+            app.showToast("先完成今天的第一段练习吧")
+        }
     }
 
     private func heroMascotButton(width: CGFloat) -> some View {
