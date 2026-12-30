@@ -49,6 +49,8 @@ struct ReaderView: View {
                 let surface = String(part.en[r]).lowercased()
                     .replacingOccurrences(of: "’", with: "'")
                     .trimmingCharacters(in: CharacterSet(charactersIn: "'"))
+                // 本文词汇只收录 4 个字母及以上的词，≤3 字母的功能词不列入。
+                guard surface.filter(\.isLetter).count > 3 else { continue }
                 if !surface.isEmpty { freq[surface, default: 0] += 1 }
             }
         }
@@ -143,12 +145,13 @@ struct ReaderView: View {
                     item: activeWord,
                     lookup: app.offline.lookup(activeWord.surface),
                     onClose: { self.activeWord = nil },
-                    onSpeak: { speak(activeWord.surface) }
+                    onSpeak: { speak(activeWord.surface) },
+                    onToggleCollect: { toggleCollect(activeWord.surface, articleID: activeWord.articleID) }
                 )
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .animation(.easeOut(duration: 0.2), value: activeWord?.surface)
+        .animation(.easeOut(duration: 0.2), value: activeWord)
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
@@ -247,7 +250,10 @@ struct ReaderView: View {
                 savedTranslation: saved,
                 hasEnglishVoice: hasEnglishVoice,
                 onOpenWord: { surface in
-                    collectWord(surface, articleID: part.articleId)
+                    showWordCard(surface)
+                },
+                onDoubleTapWord: { surface in
+                    toggleCollect(surface, articleID: part.articleId)
                 },
                 onSave: { text in
                     app.store.saveUserTranslation(articleID: part.articleId,
@@ -264,17 +270,33 @@ struct ReaderView: View {
         }
     }
 
-    /// 点词展示单词级释义并收藏到生词本，再点一次取消收藏；例句取自当前练段。
-    private func collectWord(_ surface: String, articleID: Int) {
+    private func makeWordCard(_ surface: String, isCollected: Bool) -> WordCard {
+        WordCard(surface: surface,
+                 example: TextTokenizer.exampleSentence(for: surface, in: parts),
+                 articleID: articleID,
+                 isCollected: isCollected)
+    }
+
+    /// 单击只展示单词级释义小卡，不改动生词本。
+    private func showWordCard(_ surface: String) {
+        let key = surface.lowercased()
+        let lookup = app.offline.lookup(key)
+        let collected = isWordCollected(key, lemma: lookup?.lemma.lowercased() ?? key)
+        activeWord = makeWordCard(surface, isCollected: collected)
+    }
+
+    /// 双击收藏 / 取消收藏，并同步底部词义小卡状态。
+    private func toggleCollect(_ surface: String, articleID: Int) {
         let key = surface.lowercased()
         let lookup = app.offline.lookup(key)
         let lemma = lookup?.lemma.lowercased() ?? key
         let example = TextTokenizer.exampleSentence(for: surface, in: parts)
-        activeWord = WordCard(surface: surface, example: example)
         if let existing = app.store.vocabItem(key)
             ?? app.store.allVocab().first(where: { $0.lemma.lowercased() == lemma }) {
             app.store.removeWord(existing.surface)
             app.refresh()
+            activeWord = WordCard(surface: surface, example: example,
+                                  articleID: articleID, isCollected: false)
             app.showToast("已取消收藏 · \(surface)")
             return
         }
@@ -287,8 +309,14 @@ struct ReaderView: View {
         )
         if app.store.addWord(item) {
             app.refresh()
+            activeWord = WordCard(surface: surface, example: example,
+                                  articleID: articleID, isCollected: true)
             app.showToast("已收藏 · \(surface)")
         }
+    }
+
+    private func isWordCollected(_ key: String, lemma: String) -> Bool {
+        collectedWords.contains(key) || collectedWords.contains(lemma)
     }
 
     private func startTimer() {
@@ -336,6 +364,8 @@ struct ReaderView: View {
 struct WordCard: Identifiable, Hashable {
     let surface: String
     let example: String?
+    let articleID: Int
+    var isCollected: Bool = false
     var id: String { surface.lowercased() }
 }
 
@@ -344,6 +374,7 @@ private struct WordMeaningCard: View {
     let lookup: LookupResult?
     let onClose: () -> Void
     let onSpeak: () -> Void
+    let onToggleCollect: () -> Void
 
     private var freqText: String? {
         guard let lookup else { return nil }
@@ -413,11 +444,21 @@ private struct WordMeaningCard: View {
                         .lineLimit(2)
                 }
 
-                HStack(spacing: 6) {
+                HStack(spacing: 8) {
                     Text("单词释义来自 ECDICT · 仅供参考")
                         .font(.caption2)
                         .foregroundStyle(Theme.sub)
                     Spacer(minLength: 0)
+                    Button {
+                        onToggleCollect()
+                    } label: {
+                        Label(item.isCollected ? "取消收藏" : "双击收藏",
+                              systemImage: item.isCollected ? "checkmark.circle.fill" : "plus.circle")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(item.isCollected ? Theme.mint : Theme.accent)
+                            .frame(minHeight: 32)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
         }
@@ -433,6 +474,7 @@ private struct ParagraphSelfTranslationCard: View {
     let savedTranslation: String?
     let hasEnglishVoice: Bool
     let onOpenWord: (String) -> Void
+    let onDoubleTapWord: (String) -> Void
     let onSave: (String) -> Void
     let onSpeak: () -> Void
     let onCopy: (String, String) -> Void
@@ -478,7 +520,8 @@ private struct ParagraphSelfTranslationCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            TappableEnglishText(text: part.en, db: db, collected: collected, onTap: onOpenWord)
+            TappableEnglishText(text: part.en, db: db, collected: collected,
+                                onTap: onOpenWord, onDoubleTap: onDoubleTapWord)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -552,7 +595,7 @@ private struct ParagraphSelfTranslationCard: View {
 
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 10) {
-                        Text("点词看释义并收藏 / 再点取消 · 下划线为已收生词")
+                        Text("单击看释义 · 双击收藏 / 取消 · 下划线为已收生词")
                             .font(.caption)
                             .foregroundStyle(Theme.sub)
                             .fixedSize(horizontal: false, vertical: true)
@@ -562,7 +605,7 @@ private struct ParagraphSelfTranslationCard: View {
                         editButton
                     }
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("点词看释义并收藏 / 再点取消 · 下划线为已收生词")
+                        Text("单击看释义 · 双击收藏 / 取消 · 下划线为已收生词")
                             .font(.caption)
                             .foregroundStyle(Theme.sub)
                             .fixedSize(horizontal: false, vertical: true)

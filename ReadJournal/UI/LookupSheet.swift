@@ -129,9 +129,14 @@ struct ArticleWordListSheet: View {
     let words: [ArticleWord]
     let articleID: Int
 
+    /// 只展示 4 个字母及以上的词，≤3 字母的功能词不列入。
+    private var displayWords: [ArticleWord] {
+        words.filter { $0.surface.filter(\.isLetter).count > 3 }
+    }
+
     var body: some View {
         List {
-            ForEach(words.prefix(80), id: \.surface) { word in
+            ForEach(displayWords.prefix(80), id: \.surface) { word in
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 5) {
                         HStack(spacing: 7) {
@@ -197,7 +202,7 @@ struct ArticleWordListSheet: View {
 
     private func batchAdd() {
         var added = 0
-        for word in words.prefix(40) where app.store.vocabItem(word.surface) == nil {
+        for word in displayWords.prefix(40) where app.store.vocabItem(word.surface) == nil {
             let item = SRSEngine.makeNew(surface: word.surface.lowercased(),
                                          lemma: word.lemma,
                                          translation: app.offline.lookup(word.surface)?.translation ?? "",

@@ -7,10 +7,13 @@ struct TappableEnglishText: UIViewRepresentable {
     let db: OfflineDB
     /// 生词本中的词（surface + lemma 小写集合）：只有命中的词才加下划线，文中不显示词形还原箭头。
     let collected: Set<String>
+    /// 单击：只弹词义小卡
     let onTap: (String) -> Void
+    /// 双击：收藏 / 取消收藏
+    let onDoubleTap: (String) -> Void
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(db: db, onTap: onTap)
+        Coordinator(db: db, onTap: onTap, onDoubleTap: onDoubleTap)
     }
 
     func makeUIView(context: Context) -> UITextView {
@@ -26,10 +29,19 @@ struct TappableEnglishText: UIViewRepresentable {
         textView.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         textView.setContentHuggingPriority(.required, for: .vertical)
         textView.accessibilityLabel = text
+        let doubleTap = UITapGestureRecognizer(target: context.coordinator,
+                                               action: #selector(Coordinator.handleDoubleTap(_:)))
+        doubleTap.numberOfTapsRequired = 2
+        doubleTap.cancelsTouchesInView = false
+        doubleTap.delaysTouchesBegan = false
         let tap = UITapGestureRecognizer(target: context.coordinator,
                                          action: #selector(Coordinator.handleTap(_:)))
+        tap.numberOfTapsRequired = 1
         tap.cancelsTouchesInView = false
         tap.delaysTouchesBegan = false
+        // 单击必须等双击判定失败后再触发，避免双击收藏时先弹一次单击。
+        tap.require(toFail: doubleTap)
+        textView.addGestureRecognizer(doubleTap)
         textView.addGestureRecognizer(tap)
         context.coordinator.textView = textView
         updateUIView(textView, context: context)
@@ -38,6 +50,7 @@ struct TappableEnglishText: UIViewRepresentable {
 
     func updateUIView(_ textView: UITextView, context: Context) {
         context.coordinator.onTap = onTap
+        context.coordinator.onDoubleTap = onDoubleTap
         context.coordinator.db = db
         textView.accessibilityLabel = text
 
@@ -91,28 +104,41 @@ struct TappableEnglishText: UIViewRepresentable {
 
     final class Coordinator: NSObject {
         var onTap: (String) -> Void
+        var onDoubleTap: (String) -> Void
         var db: OfflineDB
         weak var textView: UITextView?
         var ranges: [(NSRange, String)] = []
 
-        init(db: OfflineDB, onTap: @escaping (String) -> Void) {
+        init(db: OfflineDB, onTap: @escaping (String) -> Void,
+             onDoubleTap: @escaping (String) -> Void) {
             self.db = db
             self.onTap = onTap
+            self.onDoubleTap = onDoubleTap
         }
 
-        @objc func handleTap(_ gesture: UITapGestureRecognizer) {
-            guard let textView else { return }
+        private func surface(at gesture: UITapGestureRecognizer) -> String? {
+            guard let textView else { return nil }
             let point = gesture.location(in: textView)
             let index = textView.layoutManager.characterIndex(
                 for: point,
                 in: textView.textContainer,
                 fractionOfDistanceBetweenInsertionPoints: nil
             )
-            guard index < (textView.text as NSString).length else { return }
+            guard index < (textView.text as NSString).length else { return nil }
             for (range, surface) in ranges where NSLocationInRange(index, range) {
-                onTap(surface)
-                return
+                return surface
             }
+            return nil
+        }
+
+        @objc func handleTap(_ gesture: UITapGestureRecognizer) {
+            guard let surface = surface(at: gesture) else { return }
+            onTap(surface)
+        }
+
+        @objc func handleDoubleTap(_ gesture: UITapGestureRecognizer) {
+            guard let surface = surface(at: gesture) else { return }
+            onDoubleTap(surface)
         }
     }
 }
