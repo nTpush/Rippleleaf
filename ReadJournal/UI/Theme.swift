@@ -318,7 +318,7 @@ struct PrimaryButton: View {
 }
 
 struct TagChip: View {
-    enum Tone { case mint, peach, lav }
+    enum Tone { case mint, peach, lav, butter }
     let text: String
     var tone: Tone = .mint
 
@@ -330,11 +330,16 @@ struct TagChip: View {
     var body: some View {
         Text(text)
             .font(.caption2.weight(.semibold))
-            .foregroundStyle(tone == .mint ? Theme.mint : (tone == .peach ? Theme.accent : Theme.lav))
+            .foregroundStyle(tone == .mint ? Theme.mint
+                             : (tone == .peach ? Theme.accent
+                                : (tone == .lav ? Theme.lav
+                                   : Color(red: 0.63, green: 0.45, blue: 0.15))))
             .lineLimit(2)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(tone == .mint ? Theme.mintBg : (tone == .peach ? Theme.soft : Theme.lavBg),
+            .background(tone == .mint ? Theme.mintBg
+                        : (tone == .peach ? Theme.soft
+                           : (tone == .lav ? Theme.lavBg : Theme.soft)),
                         in: Capsule())
             .fixedSize(horizontal: false, vertical: true)
     }

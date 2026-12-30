@@ -2,9 +2,9 @@ import Foundation
 
 /// 每日自译练习计划：本地日历日确定性生成，不联网、不重复、不依赖服务器。
 /// 内容全部是 20–120 词的独立练段，无章节顺序、无整章连读。
-/// 每组 3 份：单段练 1 段、双段练 2 段、三段练 3 段；译文由读者自己写并保存在本机。
+/// 四种刷新节奏：随机更新 1 段 / 今日更新 2 段 / 3日更新 3 段 / 7日更新 5 段，每组 3 份。
 struct ReadingPlan: Identifiable, Hashable {
-    enum Kind: String { case instant, day1, day3 }
+    enum Kind: String { case instant, today, day3, day7 }
 
     let id: String
     let kind: Kind
@@ -23,6 +23,10 @@ struct ReadingPlan: Identifiable, Hashable {
 
 enum ReadingPlanEngine {
     static let itemsPerPlan = 3
+    /// 每种节奏的单份段数。
+    private static let segments: [ReadingPlan.Kind: Int] = [
+        .instant: 1, .today: 2, .day3: 3, .day7: 5
+    ]
 
     private static var cacheKey: String = ""
     private static var cached: [ReadingPlan] = []
@@ -31,28 +35,108 @@ enum ReadingPlanEngine {
                       manualOffset: Int = 0) -> [ReadingPlan] {
         let key = "\(db.bundleVersion)|\(dayKey)|\(manualOffset)"
         if cacheKey == key { return cached }
+        let base = cycleBase(db: db)
         var result: [ReadingPlan] = []
-        result.append(contentsOf: instant(db: db, dayKey: dayKey, manualOffset: manualOffset))
-        result.append(contentsOf: day1(db: db, dayKey: dayKey))
-        result.append(contentsOf: day3(db: db, dayKey: dayKey))
+        // 顺序：随机 → 今日 → 3日 → 7日，由轻到重。
+        result.append(contentsOf: makeGroup(db: db, base: base, dayKey: dayKey,
+                                            kind: .instant, title: "随机更新",
+                                            manualOffset: manualOffset))
+        result.append(contentsOf: makeGroup(db: db, base: base, dayKey: dayKey,
+                                            kind: .today, title: "今日更新"))
+        result.append(contentsOf: makeGroup(db: db, base: base, dayKey: dayKey,
+                                            kind: .day3, title: "3日更新"))
+        result.append(contentsOf: makeGroup(db: db, base: base, dayKey: dayKey,
+                                            kind: .day7, title: "7日更新"))
         cacheKey = key
         cached = result
         return result
     }
 
-    /// 按计划类型分组，保持 单段练 / 双段练 / 三段练 顺序。
-    static func grouped(_ plans: [ReadingPlan]) -> [(kind: ReadingPlan.Kind,
-                                                     title: String,
-                                                     subtitle: String,
-                                                     plans: [ReadingPlan])] {
-        let meta: [(ReadingPlan.Kind, String, String)] = [
-            (.instant, "单段练", "一段自译 · 随翻随练"),
-            (.day1, "双段练", "两段自译 · 轻练"),
-            (.day3, "三段练", "三段自译 · 精练")
+    /// 按计划类型分组，保持 随机 / 今日 / 3日 / 7日 顺序，并给出真实的刷新倒计时。
+    static func grouped(_ plans: [ReadingPlan], dayKey: String = LocalDay.key()) -> [(kind: ReadingPlan.Kind,
+                                                                                     title: String,
+                                                                                     subtitle: String,
+                                                                                     plans: [ReadingPlan])] {
+        let dayNum = dayNumber(dayKey)
+        let meta: [(ReadingPlan.Kind, String, Int?, Int)] = [
+            (.instant, "随机更新", nil, 1),
+            (.today,   "今日更新", 1,   2),
+            (.day3,    "3日更新",  3,   3),
+            (.day7,    "7日更新",  7,   5)
         ]
-        return meta.map { kind, title, subtitle in
-            (kind, title, subtitle, plans.filter { $0.kind == kind })
-        }.filter { !$0.plans.isEmpty }
+        return meta.compactMap { kind, title, period, segments in
+            let groupPlans = plans.filter { $0.kind == kind }
+            guard !groupPlans.isEmpty else { return nil }
+            let countText = "\(segments) 段 / 组 · 今日 \(groupPlans.count) 组"
+            let subtitle: String
+            if let period {
+                let remaining = period - (dayNum % period)
+                subtitle = period == 1
+                    ? "每天换 · \(countText)"
+                    : "每 \(period) 天换 · \(countText) · 距下次更新 \(remaining) 天"
+            } else {
+                subtitle = "随手换一换 · \(countText)"
+            }
+            return (kind, title, subtitle, groupPlans)
+        }
+    }
+
+    // MARK: - 周期与轮转池
+
+    private static func dayNumber(_ dayKey: String) -> Int {
+        guard let date = LocalDay.date(fromKey: dayKey) else { return LocalDay.dayNumber() }
+        return LocalDay.dayNumber(date)
+    }
+
+    /// 固定主顺序：把全部练段洗一次，再为四种节奏各划一段互不重叠的轮转窗口。
+    private static func cycleBase(db: OfflineDB) -> [Article] {
+        StableHash.shuffled(pool(db), seed: "\(db.bundleVersion)|cycle-base")
+    }
+
+    /// 从轮转池中取连续 count 段，超出末尾则绕回开头。
+    private static func window(_ items: [Article], start: Int, count: Int) -> [Article] {
+        guard !items.isEmpty else { return [] }
+        return (0..<count).map { items[(start + $0) % items.count] }
+    }
+
+    private static func makeGroup(db: OfflineDB, base: [Article], dayKey: String,
+                                  kind: ReadingPlan.Kind, title: String,
+                                  manualOffset: Int = 0) -> [ReadingPlan] {
+        let perPlan = segments[kind] ?? 1
+        let need = itemsPerPlan * perPlan
+        let dayNum = dayNumber(dayKey)
+        let picked: [Article]
+
+        switch kind {
+        case .day7:
+            // 7 天一轮，池子 14 轮 × 15 段，共可用 98 天不重复。
+            let slot = base.count >= 210 ? Array(base[0..<210]) : base
+            let start = (dayNum / 7 % max(1, slot.count / need)) * need
+            picked = window(slot, start: start, count: need)
+        case .day3:
+            // 3 天一轮，独立窗口，不与 7 日组撞段，也不受其边界影响。
+            let slot = base.count >= 420 ? Array(base[210..<420]) : base
+            let start = (dayNum / 3 % max(1, slot.count / need)) * need
+            picked = window(slot, start: start, count: need)
+        case .today:
+            // 每天一轮，独立窗口，21 天后回到起点。
+            let slot = base.count >= 630 ? Array(base[420..<630]) : base
+            let start = (dayNum % max(1, slot.count / need)) * need
+            picked = window(slot, start: start, count: need)
+        case .instant:
+            // 随机更新：只从剩余大池里抽，点「换一换」立刻重抽，且与其它三组不撞段。
+            let slot = base.count > 630 ? Array(base[630...]) : base
+            let shuffled = StableHash.shuffled(slot,
+                seed: "\(db.bundleVersion)|instant|\(dayKey)|\(manualOffset)")
+            picked = Array(shuffled.prefix(need))
+        }
+
+        guard picked.count >= need else { return [] }
+        return (0..<itemsPerPlan).map { slotIndex in
+            let items = Array(picked[(slotIndex * perPlan)..<(slotIndex * perPlan + perPlan)])
+            return makePlan(db: db, id: "\(kind.rawValue)-\(dayKey)-\(manualOffset)",
+                            kind: kind, title: title, items: items, slot: slotIndex)
+        }
     }
 
     private static func pool(_ db: OfflineDB) -> [Article] {
@@ -84,41 +168,5 @@ enum ReadingPlanEngine {
         let tokens = text.split(whereSeparator: { $0.isWhitespace })
         guard tokens.count > maxWords else { return text }
         return tokens.prefix(maxWords).joined(separator: " ") + "…"
-    }
-
-    /// 单段练：3 个不同练段，各 1 段，点「换一换」可重抽。
-    static func instant(db: OfflineDB, dayKey: String = LocalDay.key(),
-                        manualOffset: Int = 0) -> [ReadingPlan] {
-        let shuffled = StableHash.shuffled(pool(db),
-                                           seed: "\(db.bundleVersion)|instant|\(dayKey)|\(manualOffset)")
-        let picked = Array(shuffled.prefix(itemsPerPlan))
-        return picked.enumerated().map { slot, item in
-            makePlan(db: db, id: "instant-\(dayKey)-\(manualOffset)", kind: .instant,
-                     title: "单段练", items: [item], slot: slot)
-        }
-    }
-
-    /// 双段练：3 组互不重叠的 2 段组合。
-    static func day1(db: OfflineDB, dayKey: String = LocalDay.key()) -> [ReadingPlan] {
-        let shuffled = StableHash.shuffled(pool(db), seed: "\(db.bundleVersion)|plan1|\(dayKey)")
-        let need = itemsPerPlan * 2
-        guard shuffled.count >= need else { return [] }
-        let picked = Array(shuffled.prefix(need))
-        return (0..<itemsPerPlan).map { slot in
-            makePlan(db: db, id: "day1-\(dayKey)", kind: .day1, title: "双段练",
-                     items: Array(picked[(slot * 2)..<(slot * 2 + 2)]), slot: slot)
-        }
-    }
-
-    /// 三段练：3 组互不重叠的 3 段组合，每天重抽。
-    static func day3(db: OfflineDB, dayKey: String = LocalDay.key()) -> [ReadingPlan] {
-        let shuffled = StableHash.shuffled(pool(db), seed: "\(db.bundleVersion)|plan3|\(dayKey)")
-        let need = itemsPerPlan * 3
-        guard shuffled.count >= need else { return [] }
-        let picked = Array(shuffled.prefix(need))
-        return (0..<itemsPerPlan).map { slot in
-            makePlan(db: db, id: "day3-\(dayKey)", kind: .day3, title: "三段练",
-                     items: Array(picked[(slot * 3)..<(slot * 3 + 3)]), slot: slot)
-        }
     }
 }

@@ -22,7 +22,7 @@ struct TodayView: View {
                                 manualOffset: app.store.intSetting("manual_offset"))
     }
     private var planGroups: [(kind: ReadingPlan.Kind, title: String, subtitle: String, plans: [ReadingPlan])] {
-        ReadingPlanEngine.grouped(plans)
+        ReadingPlanEngine.grouped(plans, dayKey: app.dayKey)
     }
     private let planStyles: [Theme.CardStyle] = [.sticky, .stickyMint, .lav, .cream]
 
@@ -64,9 +64,10 @@ struct TodayView: View {
                     ForEach(Array(planGroups.enumerated()), id: \.offset) { gIndex, group in
                         VStack(alignment: .leading, spacing: 8) {
                             HStack(spacing: 8) {
-                                TagChip(group.title, tone: group.kind == .day1 ? .peach
-                                        : (group.kind == .day3 ? .mint : .lav))
-                                Text("\(group.subtitle) · 今日 \(group.plans.count) 组")
+                                TagChip(group.title, tone: group.kind == .instant ? .peach
+                                        : (group.kind == .today ? .mint
+                                           : (group.kind == .day3 ? .lav : .butter)))
+                                Text(group.subtitle)
                                     .font(.caption)
                                     .foregroundStyle(Theme.sub)
                                 Spacer(minLength: 0)
