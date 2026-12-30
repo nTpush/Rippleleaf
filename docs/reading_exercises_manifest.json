@@ -1,0 +1,31 @@
+{
+  "format": "exercises-v1",
+  "bundle_version": "exercises-6436-20261230",
+  "generated_from": {
+    "path": "reading_offline.sqlite (chapter corpus, replaced)",
+    "sha256": "e342353afb50604e61ac13e45454b27d591a1c218829259f6eb2ccc424474b0c",
+    "source": "Project Gutenberg public-domain texts (Austen + Dickens), cleaned by build_public_domain_clean.py",
+    "license": "US public domain (author died <= 1975, first published <= 1930); PG header/trademark/license removed"
+  },
+  "exercise_count": 6436,
+  "word_range": [
+    20,
+    120
+  ],
+  "total_words": 368923,
+  "sources": [
+    "傲慢与偏见",
+    "劝导",
+    "双城记",
+    "爱玛",
+    "理智与情感"
+  ],
+  "id_base": 100001,
+  "no_chapter_order": true,
+  "no_full_chapter_text": true,
+  "has_fts5": true,
+  "lemma_index_rows": 214,
+  "size_bytes": 5939200,
+  "sha256_copy_root": "840d3a1ef8fd3e2384cda38306361e8c5db4efb7968bfaa3eb75a31380110a16",
+  "sha256_copy_app": "840d3a1ef8fd3e2384cda38306361e8c5db4efb7968bfaa3eb75a31380110a16"
+}
