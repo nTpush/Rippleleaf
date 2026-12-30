@@ -169,6 +169,224 @@ struct JournalCardView: View {
     }
 }
 
+// MARK: - 单词树版式（用今日手帐摘录里的词拼成一棵树）
+
+enum JournalWordTree {
+    struct Node: Identifiable, Hashable {
+        let surface: String
+        let meaning: String
+        var id: String { surface }
+    }
+
+    /// 1 + 2 + 3 + 4×5 = 26 个词位，按词频从高到低自上而下排布。
+    static let rowCounts = [1, 2, 3, 4, 4, 4, 4, 4]
+    static let maxWords = rowCounts.reduce(0, +)
+    static let canvasWidth: CGFloat = 320
+    static let canvasHeight: CGFloat = 376
+
+    /// 从手帐英文摘录提取词面：去重、按字母数过滤 ≤3、按频次降序取 26 个。
+    static func nodes(from excerpt: String, db: OfflineDB) -> [Node] {
+        var order: [String] = []
+        var freq: [String: Int] = [:]
+        for raw in excerpt.split(whereSeparator: { !$0.isLetter && $0 != "'" && $0 != "’" }) {
+            let key = raw.lowercased()
+                .replacingOccurrences(of: "’", with: "'")
+                .trimmingCharacters(in: CharacterSet(charactersIn: "'"))
+            guard key.filter(\.isLetter).count >= 4 else { continue }
+            if freq[key] == nil { order.append(key) }
+            freq[key, default: 0] += 1
+        }
+        let picked = order.sorted { a, b in
+            let fa = freq[a] ?? 0, fb = freq[b] ?? 0
+            if fa != fb { return fa > fb }
+            return (order.firstIndex(of: a) ?? 0) < (order.firstIndex(of: b) ?? 0)
+        }.prefix(maxWords)
+        return picked.map { word in
+            let raw = db.lookup(word)?.translation ?? ""
+            let inline = DictionaryText.inline(raw)
+            var meaning = JournalText.shortMeaning(inline, limit: 6)
+            let tags = ["vt.", "vi.", "n.", "v.", "a.", "adj.", "adv.", "prep.",
+                        "conj.", "pron.", "num.", "art.", "int."]
+            for tag in tags where meaning.hasPrefix(tag) {
+                meaning = String(meaning.dropFirst(tag.count))
+                    .trimmingCharacters(in: .whitespaces)
+            }
+            return Node(surface: word, meaning: meaning)
+        }
+    }
+
+    /// 固定树形坐标：行宽向下递增，层间留足词宽，保证不重叠。
+    static func position(for index: Int) -> (x: CGFloat, y: CGFloat) {
+        var rest = index
+        for (row, count) in rowCounts.enumerated() {
+            if rest < count {
+                let half = 32 + CGFloat(row) * 18.5
+                let usable = 2 * half - 28
+                let step = usable / CGFloat(count)
+                let x = canvasWidth / 2 - half + 14 + (CGFloat(rest) + 0.5) * step
+                let y = 48 + CGFloat(row) * 39
+                return (x, y)
+            }
+            rest -= count
+        }
+        return (canvasWidth / 2, 48)
+    }
+}
+
+struct JournalTreeCardView: View {
+    @EnvironmentObject private var app: AppState
+    let article: Article
+    let excerptWordCount: Int
+    let translation: String
+    let dateText: String
+    let firstLabel: String
+    let nodes: [JournalWordTree.Node]
+
+    private var flower: String? {
+        app.decor.pick(pool: DecorPools.headerFlowers, slot: "flower", pageID: "journal_card")
+    }
+    private var mascot: String? {
+        app.decor.pick(pool: DecorPools.journalMascots, slot: "mascot", pageID: "journal_card")
+    }
+
+    var body: some View {
+        HandDrawnCard(style: .stickyMint, seed: 9800 + article.id, fold: true,
+                      padding: EdgeInsets(top: 22, leading: 20, bottom: 18, trailing: 20)) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .center, spacing: 10) {
+                    Text("\(dateText) · \(firstLabel)")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(Theme.sub)
+                    Spacer(minLength: 6)
+                    DecorSticker(name: flower, width: 30)
+                }
+
+                HStack(alignment: .center, spacing: 8) {
+                    DecorSticker(name: "stickers/book_open_yellow", width: 22)
+                    Text(article.title)
+                        .font(.system(size: 17, weight: .bold))
+                        .foregroundStyle(Theme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Text("单词树 · 摘录 \(excerptWordCount) 词 · 取 \(nodes.count) 个词")
+                    .font(.system(size: 11))
+                    .foregroundStyle(Theme.sub)
+
+                JournalDashedLine()
+
+                ZStack(alignment: .topLeading) {
+                    treeOutline
+                    DecorSticker(name: "stickers/star_smile", width: 26)
+                        .position(x: JournalWordTree.canvasWidth / 2, y: 20)
+                    ForEach(Array(nodes.enumerated()), id: \.element.id) { index, node in
+                        let pos = JournalWordTree.position(for: index)
+                        VStack(spacing: 0) {
+                            Text(node.surface)
+                                .font(.system(size: 10.5, weight: .semibold))
+                                .foregroundStyle(Theme.ink)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.68)
+                            if !node.meaning.isEmpty {
+                                Text(node.meaning)
+                                    .font(.system(size: 8.5))
+                                    .foregroundStyle(Theme.sub)
+                                    .lineLimit(1)
+                            }
+                        }
+                        .frame(width: 74)
+                        .position(x: pos.x, y: pos.y)
+                    }
+                    Text("\(nodes.count) 词成树")
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(Theme.sub)
+                        .position(x: JournalWordTree.canvasWidth / 2, y: 360)
+                }
+                .frame(width: JournalWordTree.canvasWidth,
+                       height: JournalWordTree.canvasHeight)
+
+                if !translation.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    JournalDashedLine()
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("我的翻译")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(Theme.mint)
+                        Text(translation)
+                            .font(.system(size: 12.5))
+                            .lineSpacing(5)
+                            .foregroundStyle(Theme.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Theme.mintBg, in: RoundedRectangle(cornerRadius: 10))
+                    .overlay(RoundedRectangle(cornerRadius: 10)
+                        .stroke(Theme.stroke.opacity(0.7), lineWidth: 1))
+                }
+
+                JournalDashedLine()
+
+                HStack(alignment: .bottom, spacing: 10) {
+                    Text("恋恋不忘，\n必有回响。")
+                        .font(.system(size: 13, weight: .semibold, design: .serif))
+                        .lineSpacing(3)
+                        .foregroundStyle(Theme.accent)
+                    Spacer(minLength: 8)
+                    DecorSticker(name: mascot, width: 62)
+                }
+            }
+        }
+    }
+
+    /// 松枝轮廓与树干：手绘感折线 + 波浪底边，颜色取自手帐主题。
+    private var treeOutline: some View {
+        Canvas { context, _ in
+            let cx = JournalWordTree.canvasWidth / 2
+            var left = Path()
+            left.move(to: CGPoint(x: cx, y: 32))
+            for row in 0..<JournalWordTree.rowCounts.count {
+                let half = 32 + CGFloat(row) * 18.5
+                let y = 48 + CGFloat(row) * 39
+                left.addLine(to: CGPoint(x: cx - half + 8, y: y - 14))
+                left.addLine(to: CGPoint(x: cx - half - 8, y: y + 14))
+            }
+            var right = Path()
+            right.move(to: CGPoint(x: cx, y: 32))
+            for row in 0..<JournalWordTree.rowCounts.count {
+                let half = 32 + CGFloat(row) * 18.5
+                let y = 48 + CGFloat(row) * 39
+                right.addLine(to: CGPoint(x: cx + half - 8, y: y - 14))
+                right.addLine(to: CGPoint(x: cx + half + 8, y: y + 14))
+            }
+            let bottomY: CGFloat = 340
+            let edge = 32 + CGFloat(JournalWordTree.rowCounts.count - 1) * 18.5 + 8
+            var bottom = Path()
+            bottom.move(to: CGPoint(x: cx - edge, y: bottomY))
+            for i in 0..<8 {
+                let x0 = cx - edge + CGFloat(i) * (2 * edge / 8)
+                let x1 = cx - edge + CGFloat(i + 1) * (2 * edge / 8)
+                bottom.addQuadCurve(to: CGPoint(x: x1, y: bottomY),
+                                    control: CGPoint(x: (x0 + x1) / 2, y: bottomY + (i % 2 == 0 ? 10 : -6)))
+            }
+            var trunk = Path()
+            trunk.move(to: CGPoint(x: cx - 24, y: bottomY + 2))
+            trunk.addLine(to: CGPoint(x: cx - 18, y: 374))
+            trunk.addQuadCurve(to: CGPoint(x: cx + 18, y: 374),
+                               control: CGPoint(x: cx, y: 368))
+            trunk.addLine(to: CGPoint(x: cx + 24, y: bottomY + 2))
+            trunk.closeSubpath()
+            let style = StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round)
+            context.stroke(left, with: .color(Theme.mint), style: style)
+            context.stroke(right, with: .color(Theme.mint), style: style)
+            context.stroke(bottom, with: .color(Theme.mint), style: style)
+            context.fill(trunk, with: .color(Theme.accent.opacity(0.14)))
+            context.stroke(trunk, with: .color(Theme.accent.opacity(0.75)), style: style)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
 // MARK: - 小手帐预览弹层
 
 struct JournalPreviewSheet: View {
@@ -178,6 +396,12 @@ struct JournalPreviewSheet: View {
 
     @State private var shareImage: UIImage?
     @State private var isSharing = false
+    @State private var style: JournalStyle = .card
+
+    private enum JournalStyle: String, CaseIterable {
+        case card = "手帐卡"
+        case tree = "单词树"
+    }
 
     private var article: Article? { app.offline.article(id: input.articleID) }
     private var selectedParts: [ArticlePart] {
@@ -206,6 +430,9 @@ struct JournalPreviewSheet: View {
     private var collectedWords: [VocabItem] {
         app.store.vocab(fromArticleID: input.articleID, on: input.dateKey, limit: 3)
     }
+    private var treeNodes: [JournalWordTree.Node] {
+        JournalWordTree.nodes(from: excerptInfo.text, db: app.offline)
+    }
     private var firstLabel: String {
         input.dateKey == LocalDay.key() ? "今日第一段" : "当天第一段"
     }
@@ -215,14 +442,24 @@ struct JournalPreviewSheet: View {
             ScrollView {
                 VStack(spacing: 16) {
                     if let article {
-                        JournalCardView(article: article,
-                                        excerpt: excerptInfo.text,
-                                        excerptWordCount: excerptInfo.words,
-                                        translation: translationText,
-                                        dateText: JournalDateText.display(for: input.dateKey),
-                                        firstLabel: firstLabel,
-                                        words: collectedWords)
-                            .frame(maxWidth: 340)
+                        if style == .tree {
+                            JournalTreeCardView(article: article,
+                                                excerptWordCount: excerptInfo.words,
+                                                translation: translationText,
+                                                dateText: JournalDateText.display(for: input.dateKey),
+                                                firstLabel: firstLabel,
+                                                nodes: treeNodes)
+                                .frame(maxWidth: 340)
+                        } else {
+                            JournalCardView(article: article,
+                                            excerpt: excerptInfo.text,
+                                            excerptWordCount: excerptInfo.words,
+                                            translation: translationText,
+                                            dateText: JournalDateText.display(for: input.dateKey),
+                                            firstLabel: firstLabel,
+                                            words: collectedWords)
+                                .frame(maxWidth: 340)
+                        }
                         actions(article: article)
                     } else {
                         JournalEmptyState(title: "找不到这段练习",
@@ -264,6 +501,11 @@ struct JournalPreviewSheet: View {
 
     private func actions(article: Article) -> some View {
         VStack(spacing: 10) {
+            Picker("版式", selection: $style) {
+                ForEach(JournalStyle.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .frame(maxWidth: 340)
             PrimaryButton("存到相册", sticker: "stickers/sparkle_card") {
                 save(article: article)
             }
@@ -299,13 +541,24 @@ struct JournalPreviewSheet: View {
     /// 导出用卡片：固定 360pt 宽、3 倍分辨率（1080 宽），带一圈奶油纸边。
     @MainActor
     private func renderImage(article: Article) -> UIImage? {
-        let card = JournalCardView(article: article,
-                                   excerpt: excerptInfo.text,
-                                   excerptWordCount: excerptInfo.words,
-                                   translation: translationText,
-                                   dateText: JournalDateText.display(for: input.dateKey),
-                                   firstLabel: firstLabel,
-                                   words: collectedWords)
+        let content: AnyView
+        if style == .tree {
+            content = AnyView(JournalTreeCardView(article: article,
+                                                  excerptWordCount: excerptInfo.words,
+                                                  translation: translationText,
+                                                  dateText: JournalDateText.display(for: input.dateKey),
+                                                  firstLabel: firstLabel,
+                                                  nodes: treeNodes))
+        } else {
+            content = AnyView(JournalCardView(article: article,
+                                              excerpt: excerptInfo.text,
+                                              excerptWordCount: excerptInfo.words,
+                                              translation: translationText,
+                                              dateText: JournalDateText.display(for: input.dateKey),
+                                              firstLabel: firstLabel,
+                                              words: collectedWords))
+        }
+        let card = content
             .environmentObject(app)
             .padding(14)
             .background(Theme.paper)
