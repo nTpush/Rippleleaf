@@ -56,6 +56,27 @@ struct SearchHit: Identifiable, Hashable {
     let isChinese: Bool
 }
 
+/// ECDICT 释义文本格式化：源库的 translation / definition 用字面 "\n" 分行，
+/// 直接显示会看到反斜杠字符；展示前统一转成真实换行并清理空白。
+enum DictionaryText {
+    static func clean(_ raw: String?) -> String {
+        guard let raw, !raw.isEmpty else { return "" }
+        let normalized = raw.replacingOccurrences(of: "\\n", with: "\n")
+            .replacingOccurrences(of: "\\r\\n", with: "\n")
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
+        return normalized.split(separator: "\n", omittingEmptySubsequences: true)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+            .joined(separator: "\n")
+    }
+
+    /// 列表等单行场景：把分行拼成「 · 」分隔。
+    static func inline(_ raw: String?) -> String {
+        clean(raw).replacingOccurrences(of: "\n", with: " · ")
+    }
+}
+
 // MARK: - 学习记录模型
 
 enum VocabStatus: String, Codable, CaseIterable {
@@ -85,8 +106,8 @@ struct VocabItem: Identifiable, Hashable, Codable {
 
     var id: String { surface.lowercased() }
     var displayTranslation: String {
-        if let custom = customDefinition, !custom.isEmpty { return custom }
-        return translation
+        if let custom = customDefinition, !custom.isEmpty { return DictionaryText.clean(custom) }
+        return DictionaryText.clean(translation)
     }
     var progressText: String {
         switch status {

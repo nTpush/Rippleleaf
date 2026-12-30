@@ -30,7 +30,7 @@ final class OfflineDB {
             WHERE f.surface=? LIMIT 1
             """, [.text(key)]).first {
             let lemma = r.string("word") ?? key
-            let zh = r.string("translation") ?? ""
+            let zh = DictionaryText.clean(r.string("translation"))
             return LookupResult(
                 surface: key,
                 lemma: lemma,
@@ -38,7 +38,7 @@ final class OfflineDB {
                 matchType: "dict_exact",
                 hasZh: !zh.isEmpty,
                 phonetic: r.string("phonetic") ?? "",
-                definition: r.string("definition") ?? "",
+                definition: DictionaryText.clean(r.string("definition")),
                 bnc: r.int("bnc"),
                 frq: r.int("frq"),
                 tag: r.string("tag") ?? ""

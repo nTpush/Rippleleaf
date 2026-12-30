@@ -144,7 +144,7 @@ struct ArticleWordListSheet: View {
                             TagChip("\(word.freq) 次")
                         }
                         if let zh = app.offline.lookup(word.surface)?.translation, !zh.isEmpty {
-                            Text(zh.replacingOccurrences(of: "\n", with: " · "))
+                            Text(DictionaryText.inline(zh))
                                 .font(.caption)
                                 .foregroundStyle(Theme.sub)
                                 .lineLimit(2)
