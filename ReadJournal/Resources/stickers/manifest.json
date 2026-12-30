@@ -1,0 +1,155 @@
+[
+  {
+    "name": "book_open_yellow",
+    "usage": "今日 Tab / 阅读入口",
+    "file": "stickers/book_open_yellow.png",
+    "size": [
+      257,
+      207
+    ]
+  },
+  {
+    "name": "pencil",
+    "usage": "笔记 / 纠错 / 补释义",
+    "file": "stickers/pencil.png",
+    "size": [
+      182,
+      201
+    ]
+  },
+  {
+    "name": "star_smile",
+    "usage": "已掌握 / 奖励贴纸",
+    "file": "stickers/star_smile.png",
+    "size": [
+      210,
+      193
+    ]
+  },
+  {
+    "name": "cloud_smile",
+    "usage": "空态 / 轻松提示",
+    "file": "stickers/cloud_smile.png",
+    "size": [
+      227,
+      189
+    ]
+  },
+  {
+    "name": "bookmark_pink",
+    "usage": "生词 Tab / 收藏",
+    "file": "stickers/bookmark_pink.png",
+    "size": [
+      199,
+      235
+    ]
+  },
+  {
+    "name": "bookmark_cream",
+    "usage": "已读 / 稍后读",
+    "file": "stickers/bookmark_cream.png",
+    "size": [
+      193,
+      221
+    ]
+  },
+  {
+    "name": "flower_question",
+    "usage": "未收录词 / 疑问",
+    "file": "stickers/flower_question.png",
+    "size": [
+      223,
+      212
+    ]
+  },
+  {
+    "name": "note_question",
+    "usage": "未收录 / 释义有误",
+    "file": "stickers/note_question.png",
+    "size": [
+      269,
+      289
+    ]
+  },
+  {
+    "name": "book_pencil",
+    "usage": "点词笔记 / 本文词汇",
+    "file": "stickers/book_pencil.png",
+    "size": [
+      212,
+      185
+    ]
+  },
+  {
+    "name": "check_circle",
+    "usage": "记住了 / 完成",
+    "file": "stickers/check_circle.png",
+    "size": [
+      209,
+      211
+    ]
+  },
+  {
+    "name": "magnifier",
+    "usage": "搜索入口",
+    "file": "stickers/magnifier.png",
+    "size": [
+      196,
+      195
+    ]
+  },
+  {
+    "name": "book_open_cream",
+    "usage": "文章 Tab / 文章库",
+    "file": "stickers/book_open_cream.png",
+    "size": [
+      237,
+      238
+    ]
+  },
+  {
+    "name": "doc_list",
+    "usage": "文章列表 / 目录",
+    "file": "stickers/doc_list.png",
+    "size": [
+      227,
+      225
+    ]
+  },
+  {
+    "name": "heart_card",
+    "usage": "收藏 / 喜欢",
+    "file": "stickers/heart_card.png",
+    "size": [
+      223,
+      222
+    ]
+  },
+  {
+    "name": "sparkle_card",
+    "usage": "精选 / 每日换新",
+    "file": "stickers/sparkle_card.png",
+    "size": [
+      218,
+      225
+    ]
+  },
+  {
+    "name": "back_badge",
+    "usage": "返回 / 复习入口",
+    "file": "stickers/back_badge.png",
+    "size": [
+      225,
+      233
+    ]
+  },
+  {
+    "name": "sad_bubble",
+    "usage": "空态 / 无待复习",
+    "file": "stickers/sad_bubble.png",
+    "size": [
+      198,
+      200
+    ]
+  }
+]

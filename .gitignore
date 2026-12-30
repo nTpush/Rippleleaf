@@ -1,0 +1,19 @@
+# WorkBuddy 项目数据与日志
+.workbuddy/
+
+# 公版原文下载缓存（可由脚本重建）
+pg_cache/
+
+# 版权风险内部筛查记录（不随公开仓库发布）
+版权风险筛选清单.csv
+版权风险筛选报告.md
+
+# Xcode 用户状态
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+
+# macOS
+.DS_Store
+._*

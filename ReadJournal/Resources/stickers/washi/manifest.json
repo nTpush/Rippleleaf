@@ -1,0 +1,218 @@
+[
+  {
+    "name": "tape_yellow_dots",
+    "usage": "每日换新 / 今日卡片顶部",
+    "file": "stickers/washi/tape_yellow_dots.png",
+    "size": [
+      424,
+      210
+    ]
+  },
+  {
+    "name": "tape_pink_hearts",
+    "usage": "收藏 / 喜欢卡片",
+    "file": "stickers/washi/tape_pink_hearts.png",
+    "size": [
+      425,
+      206
+    ]
+  },
+  {
+    "name": "tape_green_clover",
+    "usage": "已掌握 / 幸运标记",
+    "file": "stickers/washi/tape_green_clover.png",
+    "size": [
+      423,
+      207
+    ]
+  },
+  {
+    "name": "tape_blue_stars",
+    "usage": "精选 / 每日一句",
+    "file": "stickers/washi/tape_blue_stars.png",
+    "size": [
+      418,
+      208
+    ]
+  },
+  {
+    "name": "tape_pink_gingham",
+    "usage": "文章库分组 / 专题",
+    "file": "stickers/washi/tape_pink_gingham.png",
+    "size": [
+      420,
+      210
+    ]
+  },
+  {
+    "name": "tape_blue_stripes",
+    "usage": "生词本 / 复习卡顶部",
+    "file": "stickers/washi/tape_blue_stripes.png",
+    "size": [
+      414,
+      207
+    ]
+  },
+  {
+    "name": "tape_green_leaves",
+    "usage": "阅读器段落 / 自然主题",
+    "file": "stickers/washi/tape_green_leaves.png",
+    "size": [
+      417,
+      206
+    ]
+  },
+  {
+    "name": "tape_purple_flowers",
+    "usage": "主题皮肤 / 薰衣草",
+    "file": "stickers/washi/tape_purple_flowers.png",
+    "size": [
+      416,
+      209
+    ]
+  },
+  {
+    "name": "tape_cherries_pink",
+    "usage": "每日一句 / 轻量提示",
+    "file": "stickers/washi/tape_cherries_pink.png",
+    "size": [
+      426,
+      210
+    ]
+  },
+  {
+    "name": "tape_cherries_white",
+    "usage": "卡片装饰 / 水果系列",
+    "file": "stickers/washi/tape_cherries_white.png",
+    "size": [
+      420,
+      210
+    ]
+  },
+  {
+    "name": "tape_strawberry_white",
+    "usage": "生词卡 / 奖励",
+    "file": "stickers/washi/tape_strawberry_white.png",
+    "size": [
+      420,
+      210
+    ]
+  },
+  {
+    "name": "tape_strawberry_pink",
+    "usage": "复习结算 / 奖励",
+    "file": "stickers/washi/tape_strawberry_pink.png",
+    "size": [
+      419,
+      210
+    ]
+  },
+  {
+    "name": "tape_clouds",
+    "usage": "空态 / 轻松提示",
+    "file": "stickers/washi/tape_clouds.png",
+    "size": [
+      423,
+      217
+    ]
+  },
+  {
+    "name": "tape_rainbow_right",
+    "usage": "首页横幅 / 宽卡片",
+    "file": "stickers/washi/tape_rainbow_right.png",
+    "size": [
+      417,
+      215
+    ]
+  },
+  {
+    "name": "tape_rainbow_left",
+    "usage": "复习完成 / 宽卡片备选",
+    "file": "stickers/washi/tape_rainbow_left.png",
+    "size": [
+      421,
+      217
+    ]
+  },
+  {
+    "name": "tape_books",
+    "usage": "阅读器页眉 / 文章库",
+    "file": "stickers/washi/tape_books.png",
+    "size": [
+      421,
+      215
+    ]
+  },
+  {
+    "name": "tape_pencil",
+    "usage": "纠错 / 补释义弹层顶部",
+    "file": "stickers/washi/tape_pencil.png",
+    "size": [
+      420,
+      213
+    ]
+  },
+  {
+    "name": "tape_moon_plane",
+    "usage": "夜间模式 / 每日一句",
+    "file": "stickers/washi/tape_moon_plane.png",
+    "size": [
+      420,
+      210
+    ]
+  },
+  {
+    "name": "tape_plane_yellow",
+    "usage": "空白态 / 下一篇引导",
+    "file": "stickers/washi/tape_plane_yellow.png",
+    "size": [
+      419,
+      212
+    ]
+  },
+  {
+    "name": "tape_music_notes",
+    "usage": "听读 / 发音提示",
+    "file": "stickers/washi/tape_music_notes.png",
+    "size": [
+      417,
+      212
+    ]
+  },
+  {
+    "name": "tape_mushrooms",
+    "usage": "空态 / 手帐角落",
+    "file": "stickers/washi/tape_mushrooms.png",
+    "size": [
+      427,
+      208
+    ]
+  },
+  {
+    "name": "tape_music_color",
+    "usage": "我的页 / 娱乐装饰",
+    "file": "stickers/washi/tape_music_color.png",
+    "size": [
+      417,
+      205
+    ]
+  },
+  {
+    "name": "tape_dashed_pastel",
+    "usage": "手绘分隔线 / 段落收束",
+    "file": "stickers/washi/tape_dashed_pastel.png",
+    "size": [
+      418,
+      207
+    ]
+  },
+  {
+    "name": "tape_dashed_blue",
+    "usage": "手绘分隔线 / 备选",
+    "file": "stickers/washi/tape_dashed_blue.png",
+    "size": [
+      416,
+      198
+    ]
+  }
+]

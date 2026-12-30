@@ -1,0 +1,226 @@
+import SwiftUI
+
+struct TodayView: View {
+    @EnvironmentObject private var app: AppState
+    @Environment(\.navigationPath) private var navPath
+    @State private var journalInput: JournalPreviewInput?
+
+    private var dateText: String {
+        let components = LocalDay.calendar.dateComponents([.month, .day, .weekday], from: Date())
+        let weekdays = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"]
+        let weekday = weekdays[max(0, min(6, (components.weekday ?? 1) - 1))]
+        return "\(components.month ?? 0)月\(components.day ?? 0)日 · \(weekday)"
+    }
+
+    private var dueCount: Int { app.store.dueWords().count }
+    private var plans: [ReadingPlan] {
+        ReadingPlanEngine.plans(db: app.offline, dayKey: app.dayKey,
+                                manualOffset: app.store.intSetting("manual_offset"))
+    }
+    private var planGroups: [(kind: ReadingPlan.Kind, title: String, subtitle: String, plans: [ReadingPlan])] {
+        ReadingPlanEngine.grouped(plans)
+    }
+    private let planStyles: [Theme.CardStyle] = [.sticky, .stickyMint, .lav, .cream]
+
+    private func planSticker(_ plan: ReadingPlan) -> String? {
+        app.decor.pick(pool: DecorPools.rotationObjects,
+                       slot: "plan_obj_\(plan.kind.rawValue)_\(plan.id)", pageID: "today")
+    }
+
+    var body: some View {
+        JournalScroll {
+            VStack(alignment: .leading, spacing: 18) {
+                // 主题句放在「今日」标题右侧，与日期、卷首语合成紧凑的页头。
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .lastTextBaseline, spacing: 10) {
+                        Text("今日")
+                            .font(.largeTitle.weight(.bold))
+                            .foregroundStyle(Theme.ink)
+                        Text(JournalIdea.motto)
+                            .font(.system(.subheadline, design: .serif).weight(.semibold))
+                            .foregroundStyle(Theme.accent)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                            .padding(.bottom, 3)
+                        Spacer(minLength: 0)
+                    }
+                    JournalSectionTitle(dateText, sectionID: "today_date")
+                    Text(JournalIdea.homeNote)
+                        .font(.footnote)
+                        .foregroundStyle(Theme.sub)
+                        .lineSpacing(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+
+                reviewHero
+
+                VStack(alignment: .leading, spacing: 14) {
+                    JournalSectionTitle("今日自译练习", sectionID: "today_plans")
+                    ForEach(Array(planGroups.enumerated()), id: \.offset) { gIndex, group in
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack(spacing: 8) {
+                                TagChip(group.title, tone: group.kind == .day1 ? .peach
+                                        : (group.kind == .day3 ? .mint : .lav))
+                                Text("\(group.subtitle) · 今日 \(group.plans.count) 组")
+                                    .font(.caption)
+                                    .foregroundStyle(Theme.sub)
+                                Spacer(minLength: 0)
+                                if group.kind == .instant {
+                                    Button {
+                                        app.shuffleInstantGroup()
+                                    } label: {
+                                        Text("换一换")
+                                            .font(.caption.weight(.medium))
+                                            .foregroundStyle(Theme.accent)
+                                            .frame(minHeight: 44)
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                            ForEach(Array(group.plans.enumerated()), id: \.element.id) { pIndex, plan in
+                                planCard(plan, style: planStyles[(gIndex + pIndex) % planStyles.count],
+                                         seed: 300 + gIndex * 97 + pIndex * 17, sticker: planSticker(plan))
+                            }
+                        }
+                    }
+                }
+
+            }
+        }
+        // 页头由「今日 + 主题句」自绘，导航栏留空标题避免重复，保留搜索入口。
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                JournalIconButton(systemName: "magnifyingglass", label: "搜索练段") {
+                    navPath.wrappedValue.append(Route.search)
+                }
+            }
+        }
+        .sheet(item: $journalInput) { input in
+            JournalPreviewSheet(input: input)
+                .environmentObject(app)
+        }
+    }
+
+    private var reviewHero: some View {
+        HandDrawnCard(style: .peach, seed: 101) {
+            VStack(alignment: .leading, spacing: 12) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .center, spacing: 12) {
+                        reviewText
+                        journalButton
+                        heroMascotButton(width: 72)
+                    }
+                    VStack(alignment: .leading, spacing: 10) {
+                        heroMascotButton(width: 64)
+                        reviewText
+                        journalButton
+                    }
+                }
+                PrimaryButton(dueCount > 0 ? "开始今日复习" : "今日已完成 · 练段新段落",
+                              sticker: dueCount > 0 ? "stickers/star_smile" : "stickers/book_open_yellow") {
+                    navPath.wrappedValue.append(dueCount > 0 ? Route.review : Route.articleList)
+                }
+            }
+        }
+    }
+
+    /// 「今日手帐」按钮：把今天完成的第一段练习做成小手帐。
+    /// 今天还没有已读练段时保持可点但置灰，点击给出引导提示。
+    private var journalButton: some View {
+        let hasFirst = app.store.todayFirstReadArticleID() != nil
+        return Button {
+            if let articleID = app.store.todayFirstReadArticleID() {
+                let match = plans.first { $0.articleID == articleID }
+                let allowed = match?.allowedParts
+                journalInput = JournalPreviewInput(articleID: articleID,
+                                                   dateKey: LocalDay.key(),
+                                                   allowedParts: allowed)
+            } else {
+                app.showToast("先完成今天的第一段练习吧")
+            }
+        } label: {
+            VStack(spacing: 3) {
+                DecorSticker(name: "stickers/sparkle_card", width: 22)
+                Text("今日手帐")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(hasFirst ? Theme.accent : Theme.sub)
+            }
+            .frame(width: 64, height: 56)
+            .background(hasFirst ? Theme.soft : Color.white.opacity(0.6),
+                        in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10)
+                .stroke(hasFirst ? Theme.stroke.opacity(0.85) : Theme.line, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("生成今日手帐")
+    }
+
+    private func heroMascotButton(width: CGFloat) -> some View {
+        Button { app.bumpDecor(for: "today_hero") } label: {
+            DecorSticker(
+                name: app.decor.pick(pool: DecorPools.heroMascots,
+                                     slot: "hero_mascot", pageID: "today"),
+                width: width,
+                rotation: 3
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("换一张今日贴纸")
+    }
+
+    private var reviewText: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            TagChip("今日待复习", tone: .peach)
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
+                Text("\(dueCount)")
+                    .font(.largeTitle.weight(.bold))
+                    .foregroundStyle(Theme.ink)
+                Text("个词到期")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.ink)
+            }
+            Text("按 1 / 3 / 7 / 15 / 30 天安排")
+                .font(.caption)
+                .foregroundStyle(Theme.sub)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .layoutPriority(1)
+    }
+
+    private func planCard(_ plan: ReadingPlan, style: Theme.CardStyle,
+                          seed: Int, sticker: String?) -> some View {
+        Button { navPath.wrappedValue.append(Route.planReader(plan)) } label: {
+            HandDrawnCard(style: style, seed: seed) {
+                HStack(alignment: .center, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        // 分组标题已显示计划名，卡片不再重复 TagChip，只保留当日份额说明。
+                        Text(plan.detail)
+                            .font(.caption)
+                            .foregroundStyle(Theme.sub)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                        // 首段英文前 6 词，超出用省略号，让首页一眼看到今天练什么。
+                        Text(plan.preview)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Theme.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .lineLimit(2)
+                        Text(plan.articleTitle)
+                            .font(.caption2)
+                            .foregroundStyle(Theme.sub)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .layoutPriority(1)
+                    DecorSticker(name: sticker, width: 34, rotation: -4)
+                }
+                .frame(minHeight: 44)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(plan.title)：\(plan.detail)，\(plan.articleTitle)")
+    }
+
+}

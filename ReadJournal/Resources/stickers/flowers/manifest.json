@@ -1,0 +1,146 @@
+[
+  {
+    "name": "flower_yellow_buttercup",
+    "usage": "今日换新 / 暖色点缀",
+    "file": "stickers/flowers/flower_yellow_buttercup.png",
+    "size": [
+      253,
+      324
+    ]
+  },
+  {
+    "name": "flower_white_daisy",
+    "usage": "空态 / 轻盈装饰",
+    "file": "stickers/flowers/flower_white_daisy.png",
+    "size": [
+      274,
+      337
+    ]
+  },
+  {
+    "name": "flower_lilac_tulip",
+    "usage": "薰衣草主题 / 我的页",
+    "file": "stickers/flowers/flower_lilac_tulip.png",
+    "size": [
+      262,
+      331
+    ]
+  },
+  {
+    "name": "flower_yellow_daisy",
+    "usage": "每日一句 / 奶油蜜桃主题",
+    "file": "stickers/flowers/flower_yellow_daisy.png",
+    "size": [
+      267,
+      330
+    ]
+  },
+  {
+    "name": "flower_blue_forgetmenot",
+    "usage": "薄荷苏打主题 / 生词卡",
+    "file": "stickers/flowers/flower_blue_forgetmenot.png",
+    "size": [
+      268,
+      331
+    ]
+  },
+  {
+    "name": "flower_pink_cosmos",
+    "usage": "收藏 / 喜欢标记",
+    "file": "stickers/flowers/flower_pink_cosmos.png",
+    "size": [
+      253,
+      336
+    ]
+  },
+  {
+    "name": "flower_peach_tulip",
+    "usage": "复习结算 / 奖励",
+    "file": "stickers/flowers/flower_peach_tulip.png",
+    "size": [
+      263,
+      332
+    ]
+  },
+  {
+    "name": "flower_white_lily",
+    "usage": "阅读器页眉 / 安静装饰",
+    "file": "stickers/flowers/flower_white_lily.png",
+    "size": [
+      247,
+      341
+    ]
+  },
+  {
+    "name": "flower_pink_blossom",
+    "usage": "文章库分组 / 粉色点缀",
+    "file": "stickers/flowers/flower_pink_blossom.png",
+    "size": [
+      242,
+      324
+    ]
+  },
+  {
+    "name": "flower_orange_tulip",
+    "usage": "连续打卡 / 暖色点缀",
+    "file": "stickers/flowers/flower_orange_tulip.png",
+    "size": [
+      248,
+      330
+    ]
+  },
+  {
+    "name": "flower_lilac_bell",
+    "usage": "空态 / 淡紫点缀",
+    "file": "stickers/flowers/flower_lilac_bell.png",
+    "size": [
+      266,
+      315
+    ]
+  },
+  {
+    "name": "flower_peach_mix",
+    "usage": "复习完成 / 混合花束",
+    "file": "stickers/flowers/flower_peach_mix.png",
+    "size": [
+      268,
+      324
+    ]
+  },
+  {
+    "name": "flower_pink_tulip",
+    "usage": "已掌握 / 小红花奖励",
+    "file": "stickers/flowers/flower_pink_tulip.png",
+    "size": [
+      250,
+      319
+    ]
+  },
+  {
+    "name": "flower_blue_sprig",
+    "usage": "段落分隔 / 蓝色系",
+    "file": "stickers/flowers/flower_blue_sprig.png",
+    "size": [
+      241,
+      328
+    ]
+  },
+  {
+    "name": "flower_orange_mix",
+    "usage": "结算页 / 暖色花束",
+    "file": "stickers/flowers/flower_orange_mix.png",
+    "size": [
+      255,
+      310
+    ]
+  },
+  {
+    "name": "flower_lily_curve",
+    "usage": "手帐角落 / 铃兰",
+    "file": "stickers/flowers/flower_lily_curve.png",
+    "size": [
+      232,
+      310
+    ]
+  }
+]

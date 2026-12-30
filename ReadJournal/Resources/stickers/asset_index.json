@@ -1,0 +1,1339 @@
+{
+  "total": 137,
+  "groups": {
+    "stickers": {
+      "title": "核心贴纸与图标",
+      "count": 17,
+      "preview": "stickers/preview.png",
+      "items": [
+        {
+          "name": "book_open_yellow",
+          "usage": "今日 Tab / 阅读入口",
+          "file": "stickers/book_open_yellow.png",
+          "size": [
+            257,
+            207
+          ]
+        },
+        {
+          "name": "pencil",
+          "usage": "笔记 / 纠错 / 补释义",
+          "file": "stickers/pencil.png",
+          "size": [
+            182,
+            201
+          ]
+        },
+        {
+          "name": "star_smile",
+          "usage": "已掌握 / 奖励贴纸",
+          "file": "stickers/star_smile.png",
+          "size": [
+            210,
+            193
+          ]
+        },
+        {
+          "name": "cloud_smile",
+          "usage": "空态 / 轻松提示",
+          "file": "stickers/cloud_smile.png",
+          "size": [
+            227,
+            189
+          ]
+        },
+        {
+          "name": "bookmark_pink",
+          "usage": "生词 Tab / 收藏",
+          "file": "stickers/bookmark_pink.png",
+          "size": [
+            199,
+            235
+          ]
+        },
+        {
+          "name": "bookmark_cream",
+          "usage": "已读 / 稍后读",
+          "file": "stickers/bookmark_cream.png",
+          "size": [
+            193,
+            221
+          ]
+        },
+        {
+          "name": "flower_question",
+          "usage": "未收录词 / 疑问",
+          "file": "stickers/flower_question.png",
+          "size": [
+            223,
+            212
+          ]
+        },
+        {
+          "name": "note_question",
+          "usage": "未收录 / 释义有误",
+          "file": "stickers/note_question.png",
+          "size": [
+            269,
+            289
+          ]
+        },
+        {
+          "name": "book_pencil",
+          "usage": "点词笔记 / 本文词汇",
+          "file": "stickers/book_pencil.png",
+          "size": [
+            212,
+            185
+          ]
+        },
+        {
+          "name": "check_circle",
+          "usage": "记住了 / 完成",
+          "file": "stickers/check_circle.png",
+          "size": [
+            209,
+            211
+          ]
+        },
+        {
+          "name": "magnifier",
+          "usage": "搜索入口",
+          "file": "stickers/magnifier.png",
+          "size": [
+            196,
+            195
+          ]
+        },
+        {
+          "name": "book_open_cream",
+          "usage": "文章 Tab / 文章库",
+          "file": "stickers/book_open_cream.png",
+          "size": [
+            237,
+            238
+          ]
+        },
+        {
+          "name": "doc_list",
+          "usage": "文章列表 / 目录",
+          "file": "stickers/doc_list.png",
+          "size": [
+            227,
+            225
+          ]
+        },
+        {
+          "name": "heart_card",
+          "usage": "收藏 / 喜欢",
+          "file": "stickers/heart_card.png",
+          "size": [
+            223,
+            222
+          ]
+        },
+        {
+          "name": "sparkle_card",
+          "usage": "精选 / 每日换新",
+          "file": "stickers/sparkle_card.png",
+          "size": [
+            218,
+            225
+          ]
+        },
+        {
+          "name": "back_badge",
+          "usage": "返回 / 复习入口",
+          "file": "stickers/back_badge.png",
+          "size": [
+            225,
+            233
+          ]
+        },
+        {
+          "name": "sad_bubble",
+          "usage": "空态 / 无待复习",
+          "file": "stickers/sad_bubble.png",
+          "size": [
+            198,
+            200
+          ]
+        }
+      ]
+    },
+    "washi": {
+      "title": "和纸胶带",
+      "count": 24,
+      "preview": "stickers/washi/preview.png",
+      "items": [
+        {
+          "name": "tape_yellow_dots",
+          "usage": "每日换新 / 今日卡片顶部",
+          "file": "stickers/washi/tape_yellow_dots.png",
+          "size": [
+            424,
+            210
+          ]
+        },
+        {
+          "name": "tape_pink_hearts",
+          "usage": "收藏 / 喜欢卡片",
+          "file": "stickers/washi/tape_pink_hearts.png",
+          "size": [
+            425,
+            206
+          ]
+        },
+        {
+          "name": "tape_green_clover",
+          "usage": "已掌握 / 幸运标记",
+          "file": "stickers/washi/tape_green_clover.png",
+          "size": [
+            423,
+            207
+          ]
+        },
+        {
+          "name": "tape_blue_stars",
+          "usage": "精选 / 每日一句",
+          "file": "stickers/washi/tape_blue_stars.png",
+          "size": [
+            418,
+            208
+          ]
+        },
+        {
+          "name": "tape_pink_gingham",
+          "usage": "文章库分组 / 专题",
+          "file": "stickers/washi/tape_pink_gingham.png",
+          "size": [
+            420,
+            210
+          ]
+        },
+        {
+          "name": "tape_blue_stripes",
+          "usage": "生词本 / 复习卡顶部",
+          "file": "stickers/washi/tape_blue_stripes.png",
+          "size": [
+            414,
+            207
+          ]
+        },
+        {
+          "name": "tape_green_leaves",
+          "usage": "阅读器段落 / 自然主题",
+          "file": "stickers/washi/tape_green_leaves.png",
+          "size": [
+            417,
+            206
+          ]
+        },
+        {
+          "name": "tape_purple_flowers",
+          "usage": "主题皮肤 / 薰衣草",
+          "file": "stickers/washi/tape_purple_flowers.png",
+          "size": [
+            416,
+            209
+          ]
+        },
+        {
+          "name": "tape_cherries_pink",
+          "usage": "每日一句 / 轻量提示",
+          "file": "stickers/washi/tape_cherries_pink.png",
+          "size": [
+            426,
+            210
+          ]
+        },
+        {
+          "name": "tape_cherries_white",
+          "usage": "卡片装饰 / 水果系列",
+          "file": "stickers/washi/tape_cherries_white.png",
+          "size": [
+            420,
+            210
+          ]
+        },
+        {
+          "name": "tape_strawberry_white",
+          "usage": "生词卡 / 奖励",
+          "file": "stickers/washi/tape_strawberry_white.png",
+          "size": [
+            420,
+            210
+          ]
+        },
+        {
+          "name": "tape_strawberry_pink",
+          "usage": "复习结算 / 奖励",
+          "file": "stickers/washi/tape_strawberry_pink.png",
+          "size": [
+            419,
+            210
+          ]
+        },
+        {
+          "name": "tape_clouds",
+          "usage": "空态 / 轻松提示",
+          "file": "stickers/washi/tape_clouds.png",
+          "size": [
+            423,
+            217
+          ]
+        },
+        {
+          "name": "tape_rainbow_right",
+          "usage": "首页横幅 / 宽卡片",
+          "file": "stickers/washi/tape_rainbow_right.png",
+          "size": [
+            417,
+            215
+          ]
+        },
+        {
+          "name": "tape_rainbow_left",
+          "usage": "复习完成 / 宽卡片备选",
+          "file": "stickers/washi/tape_rainbow_left.png",
+          "size": [
+            421,
+            217
+          ]
+        },
+        {
+          "name": "tape_books",
+          "usage": "阅读器页眉 / 文章库",
+          "file": "stickers/washi/tape_books.png",
+          "size": [
+            421,
+            215
+          ]
+        },
+        {
+          "name": "tape_pencil",
+          "usage": "纠错 / 补释义弹层顶部",
+          "file": "stickers/washi/tape_pencil.png",
+          "size": [
+            420,
+            213
+          ]
+        },
+        {
+          "name": "tape_moon_plane",
+          "usage": "夜间模式 / 每日一句",
+          "file": "stickers/washi/tape_moon_plane.png",
+          "size": [
+            420,
+            210
+          ]
+        },
+        {
+          "name": "tape_plane_yellow",
+          "usage": "空白态 / 下一篇引导",
+          "file": "stickers/washi/tape_plane_yellow.png",
+          "size": [
+            419,
+            212
+          ]
+        },
+        {
+          "name": "tape_music_notes",
+          "usage": "听读 / 发音提示",
+          "file": "stickers/washi/tape_music_notes.png",
+          "size": [
+            417,
+            212
+          ]
+        },
+        {
+          "name": "tape_mushrooms",
+          "usage": "空态 / 手帐角落",
+          "file": "stickers/washi/tape_mushrooms.png",
+          "size": [
+            427,
+            208
+          ]
+        },
+        {
+          "name": "tape_music_color",
+          "usage": "我的页 / 娱乐装饰",
+          "file": "stickers/washi/tape_music_color.png",
+          "size": [
+            417,
+            205
+          ]
+        },
+        {
+          "name": "tape_dashed_pastel",
+          "usage": "手绘分隔线 / 段落收束",
+          "file": "stickers/washi/tape_dashed_pastel.png",
+          "size": [
+            418,
+            207
+          ]
+        },
+        {
+          "name": "tape_dashed_blue",
+          "usage": "手绘分隔线 / 备选",
+          "file": "stickers/washi/tape_dashed_blue.png",
+          "size": [
+            416,
+            198
+          ]
+        }
+      ]
+    },
+    "flowers": {
+      "title": "手绘花朵",
+      "count": 16,
+      "preview": "stickers/flowers/preview.png",
+      "items": [
+        {
+          "name": "flower_yellow_buttercup",
+          "usage": "今日换新 / 暖色点缀",
+          "file": "stickers/flowers/flower_yellow_buttercup.png",
+          "size": [
+            253,
+            324
+          ]
+        },
+        {
+          "name": "flower_white_daisy",
+          "usage": "空态 / 轻盈装饰",
+          "file": "stickers/flowers/flower_white_daisy.png",
+          "size": [
+            274,
+            337
+          ]
+        },
+        {
+          "name": "flower_lilac_tulip",
+          "usage": "薰衣草主题 / 我的页",
+          "file": "stickers/flowers/flower_lilac_tulip.png",
+          "size": [
+            262,
+            331
+          ]
+        },
+        {
+          "name": "flower_yellow_daisy",
+          "usage": "每日一句 / 奶油蜜桃主题",
+          "file": "stickers/flowers/flower_yellow_daisy.png",
+          "size": [
+            267,
+            330
+          ]
+        },
+        {
+          "name": "flower_blue_forgetmenot",
+          "usage": "薄荷苏打主题 / 生词卡",
+          "file": "stickers/flowers/flower_blue_forgetmenot.png",
+          "size": [
+            268,
+            331
+          ]
+        },
+        {
+          "name": "flower_pink_cosmos",
+          "usage": "收藏 / 喜欢标记",
+          "file": "stickers/flowers/flower_pink_cosmos.png",
+          "size": [
+            253,
+            336
+          ]
+        },
+        {
+          "name": "flower_peach_tulip",
+          "usage": "复习结算 / 奖励",
+          "file": "stickers/flowers/flower_peach_tulip.png",
+          "size": [
+            263,
+            332
+          ]
+        },
+        {
+          "name": "flower_white_lily",
+          "usage": "阅读器页眉 / 安静装饰",
+          "file": "stickers/flowers/flower_white_lily.png",
+          "size": [
+            247,
+            341
+          ]
+        },
+        {
+          "name": "flower_pink_blossom",
+          "usage": "文章库分组 / 粉色点缀",
+          "file": "stickers/flowers/flower_pink_blossom.png",
+          "size": [
+            242,
+            324
+          ]
+        },
+        {
+          "name": "flower_orange_tulip",
+          "usage": "连续打卡 / 暖色点缀",
+          "file": "stickers/flowers/flower_orange_tulip.png",
+          "size": [
+            248,
+            330
+          ]
+        },
+        {
+          "name": "flower_lilac_bell",
+          "usage": "空态 / 淡紫点缀",
+          "file": "stickers/flowers/flower_lilac_bell.png",
+          "size": [
+            266,
+            315
+          ]
+        },
+        {
+          "name": "flower_peach_mix",
+          "usage": "复习完成 / 混合花束",
+          "file": "stickers/flowers/flower_peach_mix.png",
+          "size": [
+            268,
+            324
+          ]
+        },
+        {
+          "name": "flower_pink_tulip",
+          "usage": "已掌握 / 小红花奖励",
+          "file": "stickers/flowers/flower_pink_tulip.png",
+          "size": [
+            250,
+            319
+          ]
+        },
+        {
+          "name": "flower_blue_sprig",
+          "usage": "段落分隔 / 蓝色系",
+          "file": "stickers/flowers/flower_blue_sprig.png",
+          "size": [
+            241,
+            328
+          ]
+        },
+        {
+          "name": "flower_orange_mix",
+          "usage": "结算页 / 暖色花束",
+          "file": "stickers/flowers/flower_orange_mix.png",
+          "size": [
+            255,
+            310
+          ]
+        },
+        {
+          "name": "flower_lily_curve",
+          "usage": "手帐角落 / 铃兰",
+          "file": "stickers/flowers/flower_lily_curve.png",
+          "size": [
+            232,
+            310
+          ]
+        }
+      ]
+    },
+    "mascots": {
+      "title": "吉祥物",
+      "count": 15,
+      "preview": "stickers/mascots/preview.png",
+      "items": [
+        {
+          "name": "mascot_cat_glasses",
+          "usage": "主吉祥物 / 阅读陪伴",
+          "file": "stickers/mascots/mascot_cat_glasses.png",
+          "size": [
+            271,
+            305
+          ]
+        },
+        {
+          "name": "mascot_bunny_pencil",
+          "usage": "主吉祥物 / 点词笔记与补释义",
+          "file": "stickers/mascots/mascot_bunny_pencil.png",
+          "size": [
+            207,
+            313
+          ]
+        },
+        {
+          "name": "mascot_dino_book",
+          "usage": "今日 Tab / 阅读入口",
+          "file": "stickers/mascots/mascot_dino_book.png",
+          "size": [
+            313,
+            310
+          ]
+        },
+        {
+          "name": "mascot_penguin_grad",
+          "usage": "已掌握 / 毕业奖励",
+          "file": "stickers/mascots/mascot_penguin_grad.png",
+          "size": [
+            256,
+            308
+          ]
+        },
+        {
+          "name": "mascot_cloud_star",
+          "usage": "空态 / 今日无待复习",
+          "file": "stickers/mascots/mascot_cloud_star.png",
+          "size": [
+            311,
+            218
+          ]
+        },
+        {
+          "name": "mascot_corgi_search",
+          "usage": "搜索 / 点词查义",
+          "file": "stickers/mascots/mascot_corgi_search.png",
+          "size": [
+            255,
+            310
+          ]
+        },
+        {
+          "name": "mascot_corgi_bag",
+          "usage": "文章库 / 学习陪伴",
+          "file": "stickers/mascots/mascot_corgi_bag.png",
+          "size": [
+            265,
+            311
+          ]
+        },
+        {
+          "name": "mascot_hamster_flower",
+          "usage": "收藏夹 / 奖励",
+          "file": "stickers/mascots/mascot_hamster_flower.png",
+          "size": [
+            237,
+            295
+          ]
+        },
+        {
+          "name": "mascot_mouse_plane",
+          "usage": "空态 / 下一篇引导",
+          "file": "stickers/mascots/mascot_mouse_plane.png",
+          "size": [
+            302,
+            274
+          ]
+        },
+        {
+          "name": "mascot_frog_audio",
+          "usage": "发音 / 听读",
+          "file": "stickers/mascots/mascot_frog_audio.png",
+          "size": [
+            273,
+            296
+          ]
+        },
+        {
+          "name": "mascot_panda_flower",
+          "usage": "已掌握 / 小红花",
+          "file": "stickers/mascots/mascot_panda_flower.png",
+          "size": [
+            241,
+            302
+          ]
+        },
+        {
+          "name": "mascot_duck",
+          "usage": "空态 / 轻松提示",
+          "file": "stickers/mascots/mascot_duck.png",
+          "size": [
+            250,
+            287
+          ]
+        },
+        {
+          "name": "mascot_hedgehog_clock",
+          "usage": "待复习 / 间隔重复提醒",
+          "file": "stickers/mascots/mascot_hedgehog_clock.png",
+          "size": [
+            268,
+            301
+          ]
+        },
+        {
+          "name": "mascot_seal_heart",
+          "usage": "我的页 / 喜欢与收藏",
+          "file": "stickers/mascots/mascot_seal_heart.png",
+          "size": [
+            279,
+            286
+          ]
+        },
+        {
+          "name": "mascot_sheep",
+          "usage": "我的页 / 主题切换",
+          "file": "stickers/mascots/mascot_sheep.png",
+          "size": [
+            287,
+            302
+          ]
+        }
+      ]
+    },
+    "papers": {
+      "title": "纸张底纹",
+      "count": 16,
+      "preview": "stickers/papers/preview.png",
+      "items": [
+        {
+          "name": "paper_cream_dot",
+          "usage": "全局底纹 · 奶油蜜桃主题",
+          "kind": "seamless",
+          "file": "stickers/papers/paper_cream_dot.png",
+          "size": [
+            420,
+            420
+          ]
+        },
+        {
+          "name": "paper_cream_grid",
+          "usage": "全局底纹 · 方格手帐",
+          "kind": "seamless",
+          "file": "stickers/papers/paper_cream_grid.png",
+          "size": [
+            420,
+            420
+          ]
+        },
+        {
+          "name": "paper_white_line",
+          "usage": "阅读器正文底 · 横线纸",
+          "kind": "seamless",
+          "file": "stickers/papers/paper_white_line.png",
+          "size": [
+            420,
+            420
+          ]
+        },
+        {
+          "name": "card_peach_dot",
+          "usage": "卡片底纸 · 蜜桃点阵",
+          "kind": "card",
+          "file": "stickers/papers/card_peach_dot.png",
+          "size": [
+            460,
+            460
+          ]
+        },
+        {
+          "name": "card_cream_dot_corner",
+          "usage": "卡片底纸 · 奶油角花",
+          "kind": "card",
+          "file": "stickers/papers/card_cream_dot_corner.png",
+          "size": [
+            460,
+            460
+          ]
+        },
+        {
+          "name": "card_cream_grid",
+          "usage": "卡片底纸 · 奶油方格",
+          "kind": "card",
+          "file": "stickers/papers/card_cream_grid.png",
+          "size": [
+            460,
+            460
+          ]
+        },
+        {
+          "name": "paper_cream_line",
+          "usage": "全局底纹 · 奶油横线",
+          "kind": "seamless",
+          "file": "stickers/papers/paper_cream_line.png",
+          "size": [
+            420,
+            420
+          ]
+        },
+        {
+          "name": "card_peach_dot_corner",
+          "usage": "卡片底纸 · 蜜桃角花",
+          "kind": "card",
+          "file": "stickers/papers/card_peach_dot_corner.png",
+          "size": [
+            460,
+            460
+          ]
+        },
+        {
+          "name": "card_mint_dot",
+          "usage": "卡片底纸 · 薄荷苏打点阵",
+          "kind": "card",
+          "file": "stickers/papers/card_mint_dot.png",
+          "size": [
+            460,
+            460
+          ]
+        },
+        {
+          "name": "card_blue_grid",
+          "usage": "卡片底纸 · 天空蓝方格",
+          "kind": "card",
+          "file": "stickers/papers/card_blue_grid.png",
+          "size": [
+            460,
+            460
+          ]
+        },
+        {
+          "name": "card_blue_grid_alt",
+          "usage": "卡片底纸 · 天空蓝方格备选",
+          "kind": "card",
+          "file": "stickers/papers/card_blue_grid_alt.png",
+          "size": [
+            460,
+            460
+          ]
+        },
+        {
+          "name": "card_lavender_dot",
+          "usage": "卡片底纸 · 薰衣草点阵",
+          "kind": "card",
+          "file": "stickers/papers/card_lavender_dot.png",
+          "size": [
+            460,
+            460
+          ]
+        },
+        {
+          "name": "card_mint_scallop",
+          "usage": "卡片底纸 · 薄荷波浪边",
+          "kind": "card",
+          "file": "stickers/papers/card_mint_scallop.png",
+          "size": [
+            460,
+            460
+          ]
+        },
+        {
+          "name": "card_cream_line",
+          "usage": "卡片底纸 · 奶油横线",
+          "kind": "card",
+          "file": "stickers/papers/card_cream_line.png",
+          "size": [
+            460,
+            460
+          ]
+        },
+        {
+          "name": "card_lavender_plus",
+          "usage": "卡片底纸 · 薰衣草十字点",
+          "kind": "card",
+          "file": "stickers/papers/card_lavender_plus.png",
+          "size": [
+            460,
+            460
+          ]
+        },
+        {
+          "name": "card_lavender_plain",
+          "usage": "卡片底纸 · 薰衣草纯色缝线",
+          "kind": "card",
+          "file": "stickers/papers/card_lavender_plain.png",
+          "size": [
+            460,
+            460
+          ]
+        }
+      ]
+    },
+    "emojis": {
+      "title": "表情小脸",
+      "count": 25,
+      "preview": "stickers/emojis/preview.png",
+      "items": [
+        {
+          "name": "face_laugh_sweat",
+          "usage": "轻松过关 / 有点小紧张",
+          "file": "stickers/emojis/face_laugh_sweat.png",
+          "size": [
+            317,
+            305
+          ]
+        },
+        {
+          "name": "face_happy_open",
+          "usage": "记住了 / 复习正确",
+          "file": "stickers/emojis/face_happy_open.png",
+          "size": [
+            316,
+            304
+          ]
+        },
+        {
+          "name": "face_wink",
+          "usage": "已掌握 / 小得意",
+          "file": "stickers/emojis/face_wink.png",
+          "size": [
+            315,
+            304
+          ]
+        },
+        {
+          "name": "face_smile",
+          "usage": "默认问候 / 友好提示",
+          "file": "stickers/emojis/face_smile.png",
+          "size": [
+            315,
+            305
+          ]
+        },
+        {
+          "name": "face_relieved_sweat",
+          "usage": "模糊但过关",
+          "file": "stickers/emojis/face_relieved_sweat.png",
+          "size": [
+            318,
+            306
+          ]
+        },
+        {
+          "name": "face_surprised",
+          "usage": "新词 / 首次遇到",
+          "file": "stickers/emojis/face_surprised.png",
+          "size": [
+            317,
+            308
+          ]
+        },
+        {
+          "name": "face_worried",
+          "usage": "不认识 / 待复习",
+          "file": "stickers/emojis/face_worried.png",
+          "size": [
+            315,
+            307
+          ]
+        },
+        {
+          "name": "face_shy_nibble",
+          "usage": "拿不准 / 模糊",
+          "file": "stickers/emojis/face_shy_nibble.png",
+          "size": [
+            315,
+            307
+          ]
+        },
+        {
+          "name": "face_sleepy_sad",
+          "usage": "今日未读 / 空态",
+          "file": "stickers/emojis/face_sleepy_sad.png",
+          "size": [
+            313,
+            307
+          ]
+        },
+        {
+          "name": "face_cry",
+          "usage": "彻底移除确认 / 柔化",
+          "file": "stickers/emojis/face_cry.png",
+          "size": [
+            316,
+            308
+          ]
+        },
+        {
+          "name": "face_sad_sweat",
+          "usage": "复习受挫",
+          "file": "stickers/emojis/face_sad_sweat.png",
+          "size": [
+            318,
+            306
+          ]
+        },
+        {
+          "name": "face_sad",
+          "usage": "生词积压提醒",
+          "file": "stickers/emojis/face_sad.png",
+          "size": [
+            315,
+            305
+          ]
+        },
+        {
+          "name": "face_upset",
+          "usage": "不认识 / 回退",
+          "file": "stickers/emojis/face_upset.png",
+          "size": [
+            315,
+            304
+          ]
+        },
+        {
+          "name": "face_question",
+          "usage": "未收录词 / 释义有误",
+          "file": "stickers/emojis/face_question.png",
+          "size": [
+            315,
+            305
+          ]
+        },
+        {
+          "name": "face_content",
+          "usage": "已掌握 / 完成",
+          "file": "stickers/emojis/face_content.png",
+          "size": [
+            314,
+            305
+          ]
+        },
+        {
+          "name": "face_calm_sweat",
+          "usage": "勉强记住",
+          "file": "stickers/emojis/face_calm_sweat.png",
+          "size": [
+            317,
+            303
+          ]
+        },
+        {
+          "name": "face_cheer",
+          "usage": "复习结算 / 今日完成",
+          "file": "stickers/emojis/face_cheer.png",
+          "size": [
+            315,
+            303
+          ]
+        },
+        {
+          "name": "face_star_eyes",
+          "usage": "奖励 / 连续打卡",
+          "file": "stickers/emojis/face_star_eyes.png",
+          "size": [
+            317,
+            303
+          ]
+        },
+        {
+          "name": "face_laugh_tears",
+          "usage": "掌握得好 / 庆祝",
+          "file": "stickers/emojis/face_laugh_tears.png",
+          "size": [
+            314,
+            302
+          ]
+        },
+        {
+          "name": "face_love",
+          "usage": "收藏 / 喜欢",
+          "file": "stickers/emojis/face_love.png",
+          "size": [
+            316,
+            303
+          ]
+        },
+        {
+          "name": "face_cat_smile",
+          "usage": "轻松提示 / 空态",
+          "file": "stickers/emojis/face_cat_smile.png",
+          "size": [
+            316,
+            302
+          ]
+        },
+        {
+          "name": "face_tongue",
+          "usage": "换一换 / 趣味互动",
+          "file": "stickers/emojis/face_tongue.png",
+          "size": [
+            314,
+            302
+          ]
+        },
+        {
+          "name": "face_blush_hands",
+          "usage": "害羞 / 补释义",
+          "file": "stickers/emojis/face_blush_hands.png",
+          "size": [
+            316,
+            302
+          ]
+        },
+        {
+          "name": "face_pout",
+          "usage": "无待复习 / 轻微失落",
+          "file": "stickers/emojis/face_pout.png",
+          "size": [
+            314,
+            302
+          ]
+        },
+        {
+          "name": "face_crown_wink",
+          "usage": "成就 / 满分",
+          "file": "stickers/emojis/face_crown_wink.png",
+          "size": [
+            316,
+            308
+          ]
+        }
+      ]
+    },
+    "objects": {
+      "title": "生活小物",
+      "count": 24,
+      "preview": "stickers/objects/preview.png",
+      "items": [
+        {
+          "name": "obj_coffee_cup",
+          "usage": "今日 / 每日一句陪伴",
+          "file": "stickers/objects/obj_coffee_cup.png",
+          "size": [
+            285,
+            232
+          ]
+        },
+        {
+          "name": "obj_teapot",
+          "usage": "阅读茶歇 / 慢读氛围",
+          "file": "stickers/objects/obj_teapot.png",
+          "size": [
+            347,
+            256
+          ]
+        },
+        {
+          "name": "obj_milk",
+          "usage": "每日换新 / 轻食点缀",
+          "file": "stickers/objects/obj_milk.png",
+          "size": [
+            203,
+            271
+          ]
+        },
+        {
+          "name": "obj_toast",
+          "usage": "今日打卡 / 早餐",
+          "file": "stickers/objects/obj_toast.png",
+          "size": [
+            288,
+            296
+          ]
+        },
+        {
+          "name": "obj_egg",
+          "usage": "每日一句 / 趣味点缀",
+          "file": "stickers/objects/obj_egg.png",
+          "size": [
+            338,
+            268
+          ]
+        },
+        {
+          "name": "obj_cake",
+          "usage": "复习结算 / 奖励",
+          "file": "stickers/objects/obj_cake.png",
+          "size": [
+            319,
+            268
+          ]
+        },
+        {
+          "name": "obj_icecream",
+          "usage": "已掌握 / 奖励",
+          "file": "stickers/objects/obj_icecream.png",
+          "size": [
+            210,
+            365
+          ]
+        },
+        {
+          "name": "obj_strawberry",
+          "usage": "收藏 / 喜欢",
+          "file": "stickers/objects/obj_strawberry.png",
+          "size": [
+            213,
+            274
+          ]
+        },
+        {
+          "name": "obj_cherries",
+          "usage": "生词点缀 / 奖励",
+          "file": "stickers/objects/obj_cherries.png",
+          "size": [
+            277,
+            271
+          ]
+        },
+        {
+          "name": "obj_lemon",
+          "usage": "清新点缀 / 空态",
+          "file": "stickers/objects/obj_lemon.png",
+          "size": [
+            280,
+            301
+          ]
+        },
+        {
+          "name": "obj_sandwich",
+          "usage": "阅读休息 / 今日",
+          "file": "stickers/objects/obj_sandwich.png",
+          "size": [
+            313,
+            279
+          ]
+        },
+        {
+          "name": "obj_umbrella",
+          "usage": "空态 / 柔和提示",
+          "file": "stickers/objects/obj_umbrella.png",
+          "size": [
+            306,
+            342
+          ]
+        },
+        {
+          "name": "obj_key",
+          "usage": "解锁 / 已掌握",
+          "file": "stickers/objects/obj_key.png",
+          "size": [
+            145,
+            291
+          ]
+        },
+        {
+          "name": "obj_alarm",
+          "usage": "待复习提醒 / 到期触达",
+          "file": "stickers/objects/obj_alarm.png",
+          "size": [
+            245,
+            328
+          ]
+        },
+        {
+          "name": "obj_lamp",
+          "usage": "夜读 / 阅读器页眉",
+          "file": "stickers/objects/obj_lamp.png",
+          "size": [
+            244,
+            323
+          ]
+        },
+        {
+          "name": "obj_vase",
+          "usage": "装饰 / 空态",
+          "file": "stickers/objects/obj_vase.png",
+          "size": [
+            183,
+            298
+          ]
+        },
+        {
+          "name": "obj_plant",
+          "usage": "成长 / 连续打卡",
+          "file": "stickers/objects/obj_plant.png",
+          "size": [
+            253,
+            320
+          ]
+        },
+        {
+          "name": "obj_frame",
+          "usage": "收藏夹 / 我的",
+          "file": "stickers/objects/obj_frame.png",
+          "size": [
+            264,
+            246
+          ]
+        },
+        {
+          "name": "obj_calendar",
+          "usage": "今日 / 1·3·7 日轮换",
+          "file": "stickers/objects/obj_calendar.png",
+          "size": [
+            267,
+            255
+          ]
+        },
+        {
+          "name": "obj_notebook",
+          "usage": "生词本 / 自定义词表",
+          "file": "stickers/objects/obj_notebook.png",
+          "size": [
+            254,
+            252
+          ]
+        },
+        {
+          "name": "obj_heart_note",
+          "usage": "收藏 / 喜欢",
+          "file": "stickers/objects/obj_heart_note.png",
+          "size": [
+            296,
+            283
+          ]
+        },
+        {
+          "name": "obj_tape_roll",
+          "usage": "手帐拼贴装饰",
+          "file": "stickers/objects/obj_tape_roll.png",
+          "size": [
+            253,
+            218
+          ]
+        },
+        {
+          "name": "obj_green_book",
+          "usage": "文章库 / 已读",
+          "file": "stickers/objects/obj_green_book.png",
+          "size": [
+            241,
+            213
+          ]
+        },
+        {
+          "name": "obj_envelope",
+          "usage": "本机待办 / 导出导入",
+          "file": "stickers/objects/obj_envelope.png",
+          "size": [
+            338,
+            235
+          ]
+        }
+      ]
+    }
+  },
+  "recommended_mascot": "mascot_bunny_pencil",
+  "recommended_tabs": {
+    "今日": "book_open_yellow / mascot_dino_book",
+    "文章": "book_open_cream / mascot_corgi_bag",
+    "生词": "bookmark_pink / mascot_hedgehog_clock",
+    "我的": "mascot_sheep / mascot_seal_heart"
+  },
+  "theme_paper_sets": {
+    "奶油蜜桃": "paper_cream_dot + card_peach_dot / card_peach_dot_corner",
+    "薄荷苏打": "card_mint_dot / card_mint_scallop",
+    "薰衣草": "card_lavender_dot / card_lavender_plus / card_lavender_plain"
+  },
+  "reader_background": "paper_white_line（建议透明度压至 12–15%）",
+  "state_face_map": {
+    "记住了": "face_happy_open / face_cheer",
+    "模糊": "face_shy_nibble / face_relieved_sweat",
+    "不认识": "face_worried / face_upset",
+    "已掌握": "face_wink / face_content / face_star_eyes",
+    "未收录": "face_question",
+    "空态·无待复习": "face_pout / face_cat_smile",
+    "复习结算": "face_cheer / face_laugh_tears / face_crown_wink",
+    "收藏喜欢": "face_love",
+    "彻底移除确认": "face_cry"
+  },
+  "object_scene_map": {
+    "今日/每日一句": "obj_coffee_cup / obj_toast / obj_egg / obj_calendar",
+    "待复习提醒": "obj_alarm",
+    "1·3·7日轮换": "obj_calendar",
+    "生词本/自定义词表": "obj_notebook / obj_tape_roll",
+    "复习结算/奖励": "obj_cake / obj_icecream / obj_cherries",
+    "已掌握/解锁": "obj_key / obj_plant",
+    "收藏喜欢": "obj_strawberry / obj_heart_note / obj_frame",
+    "空态": "obj_umbrella / obj_lemon / obj_vase",
+    "本机待办/导出导入": "obj_envelope",
+    "阅读氛围": "obj_teapot / obj_lamp / obj_green_book / obj_sandwich"
+  }
+}

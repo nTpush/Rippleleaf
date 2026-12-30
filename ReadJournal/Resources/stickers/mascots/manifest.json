@@ -1,0 +1,137 @@
+[
+  {
+    "name": "mascot_cat_glasses",
+    "usage": "主吉祥物 / 阅读陪伴",
+    "file": "stickers/mascots/mascot_cat_glasses.png",
+    "size": [
+      271,
+      305
+    ]
+  },
+  {
+    "name": "mascot_bunny_pencil",
+    "usage": "主吉祥物 / 点词笔记与补释义",
+    "file": "stickers/mascots/mascot_bunny_pencil.png",
+    "size": [
+      207,
+      313
+    ]
+  },
+  {
+    "name": "mascot_dino_book",
+    "usage": "今日 Tab / 阅读入口",
+    "file": "stickers/mascots/mascot_dino_book.png",
+    "size": [
+      313,
+      310
+    ]
+  },
+  {
+    "name": "mascot_penguin_grad",
+    "usage": "已掌握 / 毕业奖励",
+    "file": "stickers/mascots/mascot_penguin_grad.png",
+    "size": [
+      256,
+      308
+    ]
+  },
+  {
+    "name": "mascot_cloud_star",
+    "usage": "空态 / 今日无待复习",
+    "file": "stickers/mascots/mascot_cloud_star.png",
+    "size": [
+      311,
+      218
+    ]
+  },
+  {
+    "name": "mascot_corgi_search",
+    "usage": "搜索 / 点词查义",
+    "file": "stickers/mascots/mascot_corgi_search.png",
+    "size": [
+      255,
+      310
+    ]
+  },
+  {
+    "name": "mascot_corgi_bag",
+    "usage": "文章库 / 学习陪伴",
+    "file": "stickers/mascots/mascot_corgi_bag.png",
+    "size": [
+      265,
+      311
+    ]
+  },
+  {
+    "name": "mascot_hamster_flower",
+    "usage": "收藏夹 / 奖励",
+    "file": "stickers/mascots/mascot_hamster_flower.png",
+    "size": [
+      237,
+      295
+    ]
+  },
+  {
+    "name": "mascot_mouse_plane",
+    "usage": "空态 / 下一篇引导",
+    "file": "stickers/mascots/mascot_mouse_plane.png",
+    "size": [
+      302,
+      274
+    ]
+  },
+  {
+    "name": "mascot_frog_audio",
+    "usage": "发音 / 听读",
+    "file": "stickers/mascots/mascot_frog_audio.png",
+    "size": [
+      273,
+      296
+    ]
+  },
+  {
+    "name": "mascot_panda_flower",
+    "usage": "已掌握 / 小红花",
+    "file": "stickers/mascots/mascot_panda_flower.png",
+    "size": [
+      241,
+      302
+    ]
+  },
+  {
+    "name": "mascot_duck",
+    "usage": "空态 / 轻松提示",
+    "file": "stickers/mascots/mascot_duck.png",
+    "size": [
+      250,
+      287
+    ]
+  },
+  {
+    "name": "mascot_hedgehog_clock",
+    "usage": "待复习 / 间隔重复提醒",
+    "file": "stickers/mascots/mascot_hedgehog_clock.png",
+    "size": [
+      268,
+      301
+    ]
+  },
+  {
+    "name": "mascot_seal_heart",
+    "usage": "我的页 / 喜欢与收藏",
+    "file": "stickers/mascots/mascot_seal_heart.png",
+    "size": [
+      279,
+      286
+    ]
+  },
+  {
+    "name": "mascot_sheep",
+    "usage": "我的页 / 主题切换",
+    "file": "stickers/mascots/mascot_sheep.png",
+    "size": [
+      287,
+      302
+    ]
+  }
+]

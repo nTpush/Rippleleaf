@@ -1,0 +1,162 @@
+[
+  {
+    "name": "paper_cream_dot",
+    "usage": "全局底纹 · 奶油蜜桃主题",
+    "kind": "seamless",
+    "file": "stickers/papers/paper_cream_dot.png",
+    "size": [
+      420,
+      420
+    ]
+  },
+  {
+    "name": "paper_cream_grid",
+    "usage": "全局底纹 · 方格手帐",
+    "kind": "seamless",
+    "file": "stickers/papers/paper_cream_grid.png",
+    "size": [
+      420,
+      420
+    ]
+  },
+  {
+    "name": "paper_white_line",
+    "usage": "阅读器正文底 · 横线纸",
+    "kind": "seamless",
+    "file": "stickers/papers/paper_white_line.png",
+    "size": [
+      420,
+      420
+    ]
+  },
+  {
+    "name": "card_peach_dot",
+    "usage": "卡片底纸 · 蜜桃点阵",
+    "kind": "card",
+    "file": "stickers/papers/card_peach_dot.png",
+    "size": [
+      460,
+      460
+    ]
+  },
+  {
+    "name": "card_cream_dot_corner",
+    "usage": "卡片底纸 · 奶油角花",
+    "kind": "card",
+    "file": "stickers/papers/card_cream_dot_corner.png",
+    "size": [
+      460,
+      460
+    ]
+  },
+  {
+    "name": "card_cream_grid",
+    "usage": "卡片底纸 · 奶油方格",
+    "kind": "card",
+    "file": "stickers/papers/card_cream_grid.png",
+    "size": [
+      460,
+      460
+    ]
+  },
+  {
+    "name": "paper_cream_line",
+    "usage": "全局底纹 · 奶油横线",
+    "kind": "seamless",
+    "file": "stickers/papers/paper_cream_line.png",
+    "size": [
+      420,
+      420
+    ]
+  },
+  {
+    "name": "card_peach_dot_corner",
+    "usage": "卡片底纸 · 蜜桃角花",
+    "kind": "card",
+    "file": "stickers/papers/card_peach_dot_corner.png",
+    "size": [
+      460,
+      460
+    ]
+  },
+  {
+    "name": "card_mint_dot",
+    "usage": "卡片底纸 · 薄荷苏打点阵",
+    "kind": "card",
+    "file": "stickers/papers/card_mint_dot.png",
+    "size": [
+      460,
+      460
+    ]
+  },
+  {
+    "name": "card_blue_grid",
+    "usage": "卡片底纸 · 天空蓝方格",
+    "kind": "card",
+    "file": "stickers/papers/card_blue_grid.png",
+    "size": [
+      460,
+      460
+    ]
+  },
+  {
+    "name": "card_blue_grid_alt",
+    "usage": "卡片底纸 · 天空蓝方格备选",
+    "kind": "card",
+    "file": "stickers/papers/card_blue_grid_alt.png",
+    "size": [
+      460,
+      460
+    ]
+  },
+  {
+    "name": "card_lavender_dot",
+    "usage": "卡片底纸 · 薰衣草点阵",
+    "kind": "card",
+    "file": "stickers/papers/card_lavender_dot.png",
+    "size": [
+      460,
+      460
+    ]
+  },
+  {
+    "name": "card_mint_scallop",
+    "usage": "卡片底纸 · 薄荷波浪边",
+    "kind": "card",
+    "file": "stickers/papers/card_mint_scallop.png",
+    "size": [
+      460,
+      460
+    ]
+  },
+  {
+    "name": "card_cream_line",
+    "usage": "卡片底纸 · 奶油横线",
+    "kind": "card",
+    "file": "stickers/papers/card_cream_line.png",
+    "size": [
+      460,
+      460
+    ]
+  },
+  {
+    "name": "card_lavender_plus",
+    "usage": "卡片底纸 · 薰衣草十字点",
+    "kind": "card",
+    "file": "stickers/papers/card_lavender_plus.png",
+    "size": [
+      460,
+      460
+    ]
+  },
+  {
+    "name": "card_lavender_plain",
+    "usage": "卡片底纸 · 薰衣草纯色缝线",
+    "kind": "card",
+    "file": "stickers/papers/card_lavender_plain.png",
+    "size": [
+      460,
+      460
+    ]
+  }
+]

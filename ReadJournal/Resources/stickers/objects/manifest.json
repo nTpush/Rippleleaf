@@ -1,0 +1,218 @@
+[
+  {
+    "name": "obj_coffee_cup",
+    "usage": "今日 / 每日一句陪伴",
+    "file": "stickers/objects/obj_coffee_cup.png",
+    "size": [
+      285,
+      232
+    ]
+  },
+  {
+    "name": "obj_teapot",
+    "usage": "阅读茶歇 / 慢读氛围",
+    "file": "stickers/objects/obj_teapot.png",
+    "size": [
+      347,
+      256
+    ]
+  },
+  {
+    "name": "obj_milk",
+    "usage": "每日换新 / 轻食点缀",
+    "file": "stickers/objects/obj_milk.png",
+    "size": [
+      203,
+      271
+    ]
+  },
+  {
+    "name": "obj_toast",
+    "usage": "今日打卡 / 早餐",
+    "file": "stickers/objects/obj_toast.png",
+    "size": [
+      288,
+      296
+    ]
+  },
+  {
+    "name": "obj_egg",
+    "usage": "每日一句 / 趣味点缀",
+    "file": "stickers/objects/obj_egg.png",
+    "size": [
+      338,
+      268
+    ]
+  },
+  {
+    "name": "obj_cake",
+    "usage": "复习结算 / 奖励",
+    "file": "stickers/objects/obj_cake.png",
+    "size": [
+      319,
+      268
+    ]
+  },
+  {
+    "name": "obj_icecream",
+    "usage": "已掌握 / 奖励",
+    "file": "stickers/objects/obj_icecream.png",
+    "size": [
+      210,
+      365
+    ]
+  },
+  {
+    "name": "obj_strawberry",
+    "usage": "收藏 / 喜欢",
+    "file": "stickers/objects/obj_strawberry.png",
+    "size": [
+      213,
+      274
+    ]
+  },
+  {
+    "name": "obj_cherries",
+    "usage": "生词点缀 / 奖励",
+    "file": "stickers/objects/obj_cherries.png",
+    "size": [
+      277,
+      271
+    ]
+  },
+  {
+    "name": "obj_lemon",
+    "usage": "清新点缀 / 空态",
+    "file": "stickers/objects/obj_lemon.png",
+    "size": [
+      280,
+      301
+    ]
+  },
+  {
+    "name": "obj_sandwich",
+    "usage": "阅读休息 / 今日",
+    "file": "stickers/objects/obj_sandwich.png",
+    "size": [
+      313,
+      279
+    ]
+  },
+  {
+    "name": "obj_umbrella",
+    "usage": "空态 / 柔和提示",
+    "file": "stickers/objects/obj_umbrella.png",
+    "size": [
+      306,
+      342
+    ]
+  },
+  {
+    "name": "obj_key",
+    "usage": "解锁 / 已掌握",
+    "file": "stickers/objects/obj_key.png",
+    "size": [
+      145,
+      291
+    ]
+  },
+  {
+    "name": "obj_alarm",
+    "usage": "待复习提醒 / 到期触达",
+    "file": "stickers/objects/obj_alarm.png",
+    "size": [
+      245,
+      328
+    ]
+  },
+  {
+    "name": "obj_lamp",
+    "usage": "夜读 / 阅读器页眉",
+    "file": "stickers/objects/obj_lamp.png",
+    "size": [
+      244,
+      323
+    ]
+  },
+  {
+    "name": "obj_vase",
+    "usage": "装饰 / 空态",
+    "file": "stickers/objects/obj_vase.png",
+    "size": [
+      183,
+      298
+    ]
+  },
+  {
+    "name": "obj_plant",
+    "usage": "成长 / 连续打卡",
+    "file": "stickers/objects/obj_plant.png",
+    "size": [
+      253,
+      320
+    ]
+  },
+  {
+    "name": "obj_frame",
+    "usage": "收藏夹 / 我的",
+    "file": "stickers/objects/obj_frame.png",
+    "size": [
+      264,
+      246
+    ]
+  },
+  {
+    "name": "obj_calendar",
+    "usage": "今日 / 1·3·7 日轮换",
+    "file": "stickers/objects/obj_calendar.png",
+    "size": [
+      267,
+      255
+    ]
+  },
+  {
+    "name": "obj_notebook",
+    "usage": "生词本 / 自定义词表",
+    "file": "stickers/objects/obj_notebook.png",
+    "size": [
+      254,
+      252
+    ]
+  },
+  {
+    "name": "obj_heart_note",
+    "usage": "收藏 / 喜欢",
+    "file": "stickers/objects/obj_heart_note.png",
+    "size": [
+      296,
+      283
+    ]
+  },
+  {
+    "name": "obj_tape_roll",
+    "usage": "手帐拼贴装饰",
+    "file": "stickers/objects/obj_tape_roll.png",
+    "size": [
+      253,
+      218
+    ]
+  },
+  {
+    "name": "obj_green_book",
+    "usage": "文章库 / 已读",
+    "file": "stickers/objects/obj_green_book.png",
+    "size": [
+      241,
+      213
+    ]
+  },
+  {
+    "name": "obj_envelope",
+    "usage": "本机待办 / 导出导入",
+    "file": "stickers/objects/obj_envelope.png",
+    "size": [
+      338,
+      235
+    ]
+  }
+]

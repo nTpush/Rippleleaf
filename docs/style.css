@@ -1,0 +1,217 @@
+/* 一页回响 Rippleleaf · 手帐风静态页面样式（无外部依赖） */
+:root {
+  --paper: #fff9f3;
+  --card: #fffdf9;
+  --ink: #4a3b32;
+  --muted: #8b7568;
+  --line: #e7cfc0;
+  --peach: #ffe3d3;
+  --peach-deep: #f6b8a8;
+  --mint: #d9f0e6;
+  --mint-deep: #7fc4ad;
+  --rose: #f8c9c5;
+  --shadow: 0 6px 0 rgba(231, 207, 192, .55);
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-size: 16px;
+  line-height: 1.85;
+  background-color: var(--paper);
+  background-image: radial-gradient(rgba(214, 174, 152, .35) 1.1px, transparent 1.1px);
+  background-size: 22px 22px;
+}
+
+.wrap {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 28px 20px 64px;
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  border-bottom: 2px dashed var(--line);
+  margin-bottom: 30px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.brand-icon {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
+}
+
+.brand-name {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  line-height: 1.25;
+}
+
+.brand-en {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.nav a {
+  display: inline-block;
+  padding: 5px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 13px;
+  text-decoration: none;
+  transition: background .15s ease, border-color .15s ease;
+}
+
+.nav a:hover, .nav a.active {
+  background: var(--mint);
+  border-color: var(--mint-deep);
+}
+
+.card {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 22px;
+  padding: 26px 28px;
+  box-shadow: var(--shadow);
+  margin-bottom: 22px;
+}
+
+.card.mint { background: #f5fcf9; border-color: #bfe4d6; }
+.card.peach { background: #fff7f1; border-color: #f3d0bd; }
+
+h1 {
+  font-size: 28px;
+  line-height: 1.35;
+  margin: 0 0 10px;
+  letter-spacing: .02em;
+}
+
+h2 {
+  font-size: 19px;
+  margin: 0 0 12px;
+  letter-spacing: .02em;
+}
+
+h3 {
+  font-size: 15px;
+  margin: 20px 0 6px;
+}
+
+p { margin: 0 0 12px; }
+p:last-child { margin-bottom: 0; }
+
+.tagline {
+  display: inline-block;
+  background: var(--mint);
+  border: 1.5px solid var(--mint-deep);
+  border-radius: 999px;
+  padding: 3px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #3c6b5d;
+  margin-bottom: 14px;
+}
+
+.motto {
+  color: var(--muted);
+  font-size: 14px;
+  letter-spacing: .06em;
+  margin-top: 14px;
+}
+
+ul, ol { padding-left: 22px; margin: 0 0 12px; }
+li { margin-bottom: 6px; }
+
+a { color: #3d7d6b; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+.sticker-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.sticker-row svg { width: 42px; height: 42px; }
+
+.btn {
+  display: inline-block;
+  padding: 9px 20px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--peach);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  box-shadow: 2px 3px 0 var(--ink);
+}
+
+.btn:hover { background: var(--peach-deep); }
+
+.meta {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+hr {
+  border: 0;
+  border-top: 1.5px dashed var(--line);
+  margin: 18px 0;
+}
+
+.site-footer {
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 34px;
+  padding-top: 18px;
+  border-top: 2px dashed var(--line);
+}
+
+.site-footer .links {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 520px) {
+  .wrap { padding: 18px 14px 48px; }
+  .card { padding: 20px 18px; }
+  h1 { font-size: 23px; }
+  .site-header { margin-bottom: 22px; }
+}

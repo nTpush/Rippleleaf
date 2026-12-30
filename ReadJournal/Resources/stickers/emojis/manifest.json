@@ -1,0 +1,227 @@
+[
+  {
+    "name": "face_laugh_sweat",
+    "usage": "轻松过关 / 有点小紧张",
+    "file": "stickers/emojis/face_laugh_sweat.png",
+    "size": [
+      317,
+      305
+    ]
+  },
+  {
+    "name": "face_happy_open",
+    "usage": "记住了 / 复习正确",
+    "file": "stickers/emojis/face_happy_open.png",
+    "size": [
+      316,
+      304
+    ]
+  },
+  {
+    "name": "face_wink",
+    "usage": "已掌握 / 小得意",
+    "file": "stickers/emojis/face_wink.png",
+    "size": [
+      315,
+      304
+    ]
+  },
+  {
+    "name": "face_smile",
+    "usage": "默认问候 / 友好提示",
+    "file": "stickers/emojis/face_smile.png",
+    "size": [
+      315,
+      305
+    ]
+  },
+  {
+    "name": "face_relieved_sweat",
+    "usage": "模糊但过关",
+    "file": "stickers/emojis/face_relieved_sweat.png",
+    "size": [
+      318,
+      306
+    ]
+  },
+  {
+    "name": "face_surprised",
+    "usage": "新词 / 首次遇到",
+    "file": "stickers/emojis/face_surprised.png",
+    "size": [
+      317,
+      308
+    ]
+  },
+  {
+    "name": "face_worried",
+    "usage": "不认识 / 待复习",
+    "file": "stickers/emojis/face_worried.png",
+    "size": [
+      315,
+      307
+    ]
+  },
+  {
+    "name": "face_shy_nibble",
+    "usage": "拿不准 / 模糊",
+    "file": "stickers/emojis/face_shy_nibble.png",
+    "size": [
+      315,
+      307
+    ]
+  },
+  {
+    "name": "face_sleepy_sad",
+    "usage": "今日未读 / 空态",
+    "file": "stickers/emojis/face_sleepy_sad.png",
+    "size": [
+      313,
+      307
+    ]
+  },
+  {
+    "name": "face_cry",
+    "usage": "彻底移除确认 / 柔化",
+    "file": "stickers/emojis/face_cry.png",
+    "size": [
+      316,
+      308
+    ]
+  },
+  {
+    "name": "face_sad_sweat",
+    "usage": "复习受挫",
+    "file": "stickers/emojis/face_sad_sweat.png",
+    "size": [
+      318,
+      306
+    ]
+  },
+  {
+    "name": "face_sad",
+    "usage": "生词积压提醒",
+    "file": "stickers/emojis/face_sad.png",
+    "size": [
+      315,
+      305
+    ]
+  },
+  {
+    "name": "face_upset",
+    "usage": "不认识 / 回退",
+    "file": "stickers/emojis/face_upset.png",
+    "size": [
+      315,
+      304
+    ]
+  },
+  {
+    "name": "face_question",
+    "usage": "未收录词 / 释义有误",
+    "file": "stickers/emojis/face_question.png",
+    "size": [
+      315,
+      305
+    ]
+  },
+  {
+    "name": "face_content",
+    "usage": "已掌握 / 完成",
+    "file": "stickers/emojis/face_content.png",
+    "size": [
+      314,
+      305
+    ]
+  },
+  {
+    "name": "face_calm_sweat",
+    "usage": "勉强记住",
+    "file": "stickers/emojis/face_calm_sweat.png",
+    "size": [
+      317,
+      303
+    ]
+  },
+  {
+    "name": "face_cheer",
+    "usage": "复习结算 / 今日完成",
+    "file": "stickers/emojis/face_cheer.png",
+    "size": [
+      315,
+      303
+    ]
+  },
+  {
+    "name": "face_star_eyes",
+    "usage": "奖励 / 连续打卡",
+    "file": "stickers/emojis/face_star_eyes.png",
+    "size": [
+      317,
+      303
+    ]
+  },
+  {
+    "name": "face_laugh_tears",
+    "usage": "掌握得好 / 庆祝",
+    "file": "stickers/emojis/face_laugh_tears.png",
+    "size": [
+      314,
+      302
+    ]
+  },
+  {
+    "name": "face_love",
+    "usage": "收藏 / 喜欢",
+    "file": "stickers/emojis/face_love.png",
+    "size": [
+      316,
+      303
+    ]
+  },
+  {
+    "name": "face_cat_smile",
+    "usage": "轻松提示 / 空态",
+    "file": "stickers/emojis/face_cat_smile.png",
+    "size": [
+      316,
+      302
+    ]
+  },
+  {
+    "name": "face_tongue",
+    "usage": "换一换 / 趣味互动",
+    "file": "stickers/emojis/face_tongue.png",
+    "size": [
+      314,
+      302
+    ]
+  },
+  {
+    "name": "face_blush_hands",
+    "usage": "害羞 / 补释义",
+    "file": "stickers/emojis/face_blush_hands.png",
+    "size": [
+      316,
+      302
+    ]
+  },
+  {
+    "name": "face_pout",
+    "usage": "无待复习 / 轻微失落",
+    "file": "stickers/emojis/face_pout.png",
+    "size": [
+      314,
+      302
+    ]
+  },
+  {
+    "name": "face_crown_wink",
+    "usage": "成就 / 满分",
+    "file": "stickers/emojis/face_crown_wink.png",
+    "size": [
+      316,
+      308
+    ]
+  }
+]
