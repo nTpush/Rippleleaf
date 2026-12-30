@@ -17,7 +17,7 @@ struct MyView: View {
                 HandDrawnCard(style: .peach, seed: 1500) {
                     HStack(alignment: .center, spacing: 12) {
                         VStack(alignment: .leading, spacing: 7) {
-                            Text("自译手帐 · 第 \(max(1, LocalDay.dayNumber() - 358)) 天")
+                            Text("慢译手帐 · 第 \(max(1, LocalDay.dayNumber() - 358)) 天")
                                 .font(.headline)
                                 .foregroundStyle(Theme.ink)
                                 .fixedSize(horizontal: false, vertical: true)
