@@ -14,6 +14,7 @@ struct SearchView: View {
                     Image(systemName: "magnifyingglass").foregroundStyle(Theme.sub)
                     TextField("输入英文关键词", text: $keyword)
                         .font(.body)
+                        .keyboardType(.asciiCapable)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .submitLabel(.search)

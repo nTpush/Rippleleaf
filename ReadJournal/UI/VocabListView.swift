@@ -81,6 +81,7 @@ struct VocabListView: View {
         .navigationTitle("生词")
         .navigationBarTitleDisplayMode(.large)
         .searchable(text: $keyword, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "搜索生词")
+        .keyboardType(.asciiCapable)
     }
 
     private var statsCard: some View {
