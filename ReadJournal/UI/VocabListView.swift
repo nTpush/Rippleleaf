@@ -4,12 +4,29 @@ struct VocabListView: View {
     @EnvironmentObject private var app: AppState
     @Environment(\.navigationPath) private var navPath
     @State private var keyword = ""
+    @State private var sortMode: SortMode = .recent
+
+    private enum SortMode: String, CaseIterable {
+        case recent = "最近加入"
+        case bnc = "高频优先"
+        case reviews = "复习次数"
+    }
 
     private var stats: (new: Int, learning: Int, mastered: Int) { app.store.stats }
     private var items: [VocabItem] {
-        app.store.filterWords(status: nil, keyword: keyword.isEmpty ? nil : keyword,
-                              minReviews: nil, maxReviews: nil, addedWithinDays: nil,
-                              sort: "added", limit: 60)
+        let sqlSort = sortMode == .reviews ? "freq" : "added"
+        let base = app.store.filterWords(status: nil, keyword: keyword.isEmpty ? nil : keyword,
+                                         minReviews: nil, maxReviews: nil, addedWithinDays: nil,
+                                         sort: sqlSort, limit: 5000)
+        if sortMode == .bnc {
+            // BNC 词频排名数字越小越常用，按高频优先排列，便于看出词汇量积累。
+            return Array(base.sorted { lhs, rhs in
+                let a = app.offline.lookup(lhs.surface)?.bnc ?? Int.max
+                let b = app.offline.lookup(rhs.surface)?.bnc ?? Int.max
+                return a == b ? lhs.surface < rhs.surface : a < b
+            }.prefix(60))
+        }
+        return Array(base.prefix(60))
     }
     private var dueCount: Int { app.store.dueWords().count }
 
@@ -18,8 +35,15 @@ struct VocabListView: View {
             VStack(alignment: .leading, spacing: 16) {
                 statsCard
 
+                Picker("生词排序", selection: $sortMode) {
+                    ForEach(SortMode.allCases, id: \.self) { mode in
+                        Text(mode.rawValue).tag(mode)
+                    }
+                }
+                .pickerStyle(.segmented)
+
                 HStack {
-                    JournalSectionTitle("最近加入", detail: "\(items.count) 个", sectionID: "vocab_recent")
+                    JournalSectionTitle(sortMode.rawValue, detail: "\(items.count) 个", sectionID: "vocab_recent")
                     Spacer()
                     Button { navPath.wrappedValue.append(Route.vocabFilter) } label: {
                         Label("筛选", systemImage: "slider.horizontal.3")
@@ -33,7 +57,7 @@ struct VocabListView: View {
                 if items.isEmpty {
                     VStack(spacing: 14) {
                         JournalEmptyState(title: keyword.isEmpty ? "还没有生词" : "没有匹配的生词",
-                                          message: keyword.isEmpty ? "做练习时点击单词，就能收进生词本。" : "试试其他关键词。")
+                                          message: keyword.isEmpty ? "做练习时双击单词，就能收进生词本。" : "试试其他关键词。")
                         if items.isEmpty, keyword.isEmpty {
                             PrimaryButton("去练一段", systemImage: "book", style: .soft) {
                                 app.selectedTab = 1
@@ -94,6 +118,9 @@ struct VocabListView: View {
                         .minimumScaleFactor(0.8)
                     Spacer(minLength: 4)
                     TagChip(item.status.rawValue, tone: item.status == .mastered ? .mint : .peach)
+                }
+                if sortMode == .bnc, let bnc = app.offline.lookup(item.surface)?.bnc, bnc > 0 {
+                    TagChip("BNC \(bnc)", tone: .mint)
                 }
                 if item.lemma.lowercased() != item.surface.lowercased() {
                     Text("原型：\(item.lemma)")

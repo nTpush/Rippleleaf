@@ -8,7 +8,8 @@ enum SRSEngine {
                         example: String?, articleID: Int?, now: Date = Date()) -> VocabItem {
         VocabItem(surface: surface.lowercased(), lemma: lemma, translation: translation,
                   example: example, articleId: articleID, status: .new, stage: 0,
-                  dueDate: LocalDay.key(now), addedAt: LocalDay.key(now), reviewCount: 0,
+                  dueDate: LocalDay.key(LocalDay.addDays(1, to: now)),
+                  addedAt: LocalDay.key(now), reviewCount: 0,
                   customDefinition: nil)
     }
 
@@ -57,9 +58,4 @@ enum SRSEngine {
         return due <= dayKey
     }
 
-    static func summaryText(_ counts: (remember: Int, fuzzy: Int, unknown: Int), now: Date = Date()) -> String {
-        let tomorrow = LocalDay.key(LocalDay.addDays(1, to: now))
-        let in3 = LocalDay.key(LocalDay.addDays(3, to: now))
-        return "下次复习：明天 \(counts.remember + counts.unknown) 词 · 3 天后 \(counts.fuzzy) 词（\(tomorrow) / \(in3)）"
-    }
 }
