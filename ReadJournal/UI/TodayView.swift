@@ -8,6 +8,7 @@ struct TodayView: View {
     @State private var journalBreathe = false
     @State private var journalWiggle = false
     @State private var journalTapPulse = false
+    @State private var headerFloat = false
 
     private var dateText: String {
         let components = LocalDay.calendar.dateComponents([.month, .day, .weekday], from: Date())
@@ -35,27 +36,38 @@ struct TodayView: View {
         JournalScroll {
             VStack(alignment: .leading, spacing: 18) {
                 // 主题句放在「今日」标题右侧，与日期、卷首语合成紧凑的页头。
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .lastTextBaseline, spacing: 10) {
-                        Text("今日")
-                            .font(.largeTitle.weight(.bold))
-                            .foregroundStyle(Theme.ink)
-                        Text(JournalIdea.motto)
-                            .font(.system(.subheadline, design: .serif).weight(.semibold))
-                            .foregroundStyle(Theme.accent)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.75)
-                            .padding(.bottom, 3)
-                        Spacer(minLength: 0)
+                // 右上留白放一张轻漂的小云，与 motto 同步呼吸，填补空白但不挡文字。
+                ZStack(alignment: .topTrailing) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(alignment: .lastTextBaseline, spacing: 10) {
+                            Text("今日")
+                                .font(.largeTitle.weight(.bold))
+                                .foregroundStyle(Theme.ink)
+                            Text(JournalIdea.motto)
+                                .font(.system(.subheadline, design: .serif).weight(.semibold))
+                                .foregroundStyle(Theme.accent)
+                                .opacity(headerFloat ? 1 : 0.78)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.75)
+                                .padding(.bottom, 3)
+                            Spacer(minLength: 0)
+                        }
+                        JournalSectionTitle(dateText, sectionID: "today_date")
+                        Text(JournalIdea.homeNote)
+                            .font(.footnote)
+                            .foregroundStyle(Theme.sub)
+                            .lineSpacing(2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    JournalSectionTitle(dateText, sectionID: "today_date")
-                    Text(JournalIdea.homeNote)
-                        .font(.footnote)
-                        .foregroundStyle(Theme.sub)
-                        .lineSpacing(2)
-                        .fixedSize(horizontal: false, vertical: true)
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 2.6).repeatForever(autoreverses: true),
+                               value: headerFloat)
+                    headerFloatDecor
                 }
                 .accessibilityElement(children: .combine)
+                .onAppear {
+                    guard !reduceMotion else { return }
+                    headerFloat = true
+                }
 
                 reviewHero
 
@@ -107,6 +119,18 @@ struct TodayView: View {
             JournalPreviewSheet(input: input)
                 .environmentObject(app)
         }
+    }
+
+    /// 页头右上留白的轻漂浮小云：与 motto 呼吸同步，只用一张贴图，错开日期行的小花。
+    private var headerFloatDecor: some View {
+        DecorSticker(name: "stickers/cloud_smile", width: 38,
+                     rotation: headerFloat ? 5 : -5)
+            .offset(x: -44, y: headerFloat ? -4 : 4)
+            .opacity(0.9)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 2.6).repeatForever(autoreverses: true),
+                       value: headerFloat)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 
     private var reviewHero: some View {
