@@ -17,6 +17,25 @@ final class LearningStore {
         let path = dir.appendingPathComponent("learning.sqlite").path
         self.db = try SQLiteHandle(path: path, readOnly: false)
         try createSchema()
+        ensureFirstUseDate()
+    }
+
+    /// 首次打开日期只记一次，用于首页「第 N 天」印章；不上传。
+    private func ensureFirstUseDate() {
+        let key = "first_use_date"
+        if stringSetting(key).isEmpty {
+            setStringSetting(key, LocalDay.key())
+        }
+    }
+
+    /// 从首次打开算起的使用天数（当天为第 1 天）。
+    func usageDayNumber() -> Int {
+        let first = stringSetting("first_use_date", default: LocalDay.key())
+        guard let start = LocalDay.date(fromKey: first) else { return 1 }
+        let days = LocalDay.calendar.dateComponents([.day],
+            from: LocalDay.calendar.startOfDay(for: start),
+            to: LocalDay.calendar.startOfDay(for: Date())).day ?? 0
+        return max(1, days + 1)
     }
 
     private func createSchema() throws {

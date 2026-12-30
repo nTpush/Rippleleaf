@@ -5,10 +5,9 @@ struct TodayView: View {
     @Environment(\.navigationPath) private var navPath
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var journalInput: JournalPreviewInput?
-    @State private var journalBreathe = false
-    @State private var journalWiggle = false
     @State private var journalTapPulse = false
-    @State private var headerFloat = false
+    @State private var stampPress = false
+    @State private var seenReadCount = -1
 
     private var dateText: String {
         let components = LocalDay.calendar.dateComponents([.month, .day, .weekday], from: Date())
@@ -35,34 +34,40 @@ struct TodayView: View {
     var body: some View {
         JournalScroll {
             VStack(alignment: .leading, spacing: 18) {
-                // 主题句放在「今日」标题右侧，与日期、卷首语合成紧凑的页头。
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .lastTextBaseline, spacing: 10) {
-                        Text("今日")
-                            .font(.largeTitle.weight(.bold))
-                            .foregroundStyle(Theme.ink)
-                        Text(JournalIdea.motto)
-                            .font(.system(.subheadline, design: .serif).weight(.semibold))
-                            .foregroundStyle(Theme.accent)
-                            .opacity(headerFloat ? 1 : 0.78)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.75)
-                            .padding(.bottom, 3)
-                        Spacer(minLength: 0)
+                // 左侧「今日 + 主题句 + 日期 + 卷首语」，右侧一枚静态手帐印章。
+                // 印章只在完成练段或点击时轻盖一次，不做常驻循环动画。
+                HStack(alignment: .top, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(alignment: .lastTextBaseline, spacing: 10) {
+                            Text("今日")
+                                .font(.largeTitle.weight(.bold))
+                                .foregroundStyle(Theme.ink)
+                            Text(JournalIdea.motto)
+                                .font(.system(.subheadline, design: .serif).weight(.semibold))
+                                .foregroundStyle(Theme.accent)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.75)
+                                .padding(.bottom, 3)
+                            Spacer(minLength: 0)
+                        }
+                        JournalSectionTitle(dateText)
+                        Text(JournalIdea.homeNote)
+                            .font(.footnote)
+                            .foregroundStyle(Theme.sub)
+                            .lineSpacing(2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    JournalSectionTitle(dateText, sectionID: "today_date")
-                    Text(JournalIdea.homeNote)
-                        .font(.footnote)
-                        .foregroundStyle(Theme.sub)
-                        .lineSpacing(2)
-                        .fixedSize(horizontal: false, vertical: true)
+                    todayStamp
                 }
-                .animation(reduceMotion ? nil : .easeInOut(duration: 2.6).repeatForever(autoreverses: true),
-                           value: headerFloat)
-                .accessibilityElement(children: .combine)
                 .onAppear {
-                    guard !reduceMotion else { return }
-                    headerFloat = true
+                    if seenReadCount < 0 { seenReadCount = app.store.todayReadCount() }
+                }
+                .onChange(of: app.todayVersion) { _ in
+                    let current = app.store.todayReadCount()
+                    if current > seenReadCount {
+                        seenReadCount = current
+                        triggerStamp()
+                    }
                 }
 
                 reviewHero
@@ -100,12 +105,6 @@ struct TodayView: View {
                 }
 
             }
-        }
-        .overlay {
-            GeometryReader { proxy in
-                FallingFlowersOverlay(width: proxy.size.width, height: 260)
-            }
-            .allowsHitTesting(false)
         }
         // 页头由「今日 + 主题句」自绘，导航栏留空标题避免重复，保留搜索入口。
         .navigationTitle("")
@@ -146,19 +145,15 @@ struct TodayView: View {
         }
     }
 
-    /// 「今日手帐」按钮：贴纸轻晃 + 柔光呼吸，点按轻弹后弹出小手帐预览。
+    /// 「今日手帐」按钮：静态贴纸，只有点按时轻弹一下再弹出小手帐预览。
     /// 今天还没有已读练段时保持可点但置灰，点击给出引导提示。
     private var journalButton: some View {
         let hasFirst = app.store.todayFirstReadArticleID() != nil
-        let glow = hasFirst ? (journalBreathe ? 0.32 : 0.05) : (journalBreathe ? 0.10 : 0.0)
         return Button {
             pressJournalButton()
         } label: {
             VStack(spacing: 3) {
-                DecorSticker(name: "stickers/sparkle_card", width: 22,
-                             rotation: journalWiggle ? 9 : -9)
-                    .animation(reduceMotion ? nil : .easeInOut(duration: 1.35).repeatForever(autoreverses: true),
-                               value: journalWiggle)
+                DecorSticker(name: "stickers/sparkle_card", width: 22, rotation: -9)
                 Text("今日手帐")
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(hasFirst ? Theme.accent : Theme.sub)
@@ -166,29 +161,14 @@ struct TodayView: View {
             .frame(width: 64, height: 56)
             .background(hasFirst ? Theme.soft : Color.white.opacity(0.6),
                         in: RoundedRectangle(cornerRadius: 10))
-            .overlay(
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(Theme.butter.opacity(glow))
-                    .allowsHitTesting(false)
-            )
             .overlay(RoundedRectangle(cornerRadius: 10)
                 .stroke(hasFirst ? Theme.stroke.opacity(0.85) : Theme.line, lineWidth: 1))
-            .shadow(color: Theme.butter.opacity(hasFirst ? glow * 1.5 : 0),
-                    radius: journalBreathe && hasFirst ? 10 : 3,
-                    y: journalBreathe && hasFirst ? 2 : 0)
             .scaleEffect(journalTapPulse ? 0.92 : 1)
-            .animation(reduceMotion ? nil : .easeInOut(duration: 2.1).repeatForever(autoreverses: true),
-                       value: journalBreathe)
             .animation(reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.55),
                        value: journalTapPulse)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("生成今日手帐")
-        .onAppear {
-            guard !reduceMotion else { return }
-            journalBreathe = true
-            journalWiggle = true
-        }
     }
 
     private func pressJournalButton() {
@@ -283,43 +263,60 @@ struct TodayView: View {
         .accessibilityLabel("\(plan.title)：\(plan.detail)，\(plan.articleTitle)")
     }
 
-}
-
-/// 首页顶部缓缓飘落的小花：只落在右侧留白，淡入淡出、不拦截点击。
-private struct FallingFlowersOverlay: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    let width: CGFloat
-    let height: CGFloat
-
-    private let flowers: [(name: String, x: CGFloat, size: CGFloat,
-                           period: Double, phase: Double, sway: CGFloat)] = [
-        ("flowers/flower_yellow_daisy", 0.82, 20, 8.2, 0.0, 13),
-        ("flowers/flower_pink_blossom", 0.68, 18, 9.6, 3.4, 17),
-        ("flowers/flower_white_daisy",  0.92, 16, 7.4, 5.2, 11),
-        ("flowers/flower_pink_cosmos",  0.75, 21, 11.0, 8.1, 15)
-    ]
-
-    var body: some View {
-        TimelineView(.animation) { timeline in
-            let t = timeline.date.timeIntervalSinceReferenceDate
-            ZStack(alignment: .topLeading) {
-                if !reduceMotion {
-                    ForEach(Array(flowers.enumerated()), id: \.offset) { _, f in
-                        let progress = ((t + f.phase).truncatingRemainder(dividingBy: f.period)) / f.period
-                        let y = -24 + progress * (height + 48)
-                        let x = width * f.x
-                            + CGFloat(sin(progress * Double.pi * 2 + f.phase)) * f.sway
-                        let fade = min(progress / 0.12, (1 - progress) / 0.18, 1.0)
-                        DecorSticker(name: f.name, width: f.size,
-                                     rotation: -28 + progress * 105)
-                            .position(x: x, y: y)
-                            .opacity(max(0, min(fade, 1)) * 0.62)
-                    }
+    /// 页头右上「今日印章」：静态手帐邮戳，记录使用天数与今日已练段数。
+    /// 完成新练段或点击时才轻盖一次，不做常驻循环动画。
+    private var todayStamp: some View {
+        let day = app.store.usageDayNumber()
+        let read = app.store.todayReadCount()
+        return Button {
+            triggerStamp()
+            app.showToast("第 \(day) 天 · \(read > 0 ? "今天已练 \(read) 段" : "今天还没练，挑一段吧")")
+        } label: {
+            ZStack {
+                Circle()
+                    .fill(Theme.soft.opacity(read > 0 ? 0.95 : 0.55))
+                Circle()
+                    .stroke(Theme.accent.opacity(read > 0 ? 0.6 : 0.3),
+                            style: StrokeStyle(lineWidth: 1.2, dash: [4, 3]))
+                Circle()
+                    .stroke(Theme.accent.opacity(0.22), lineWidth: 1)
+                    .padding(5)
+                VStack(spacing: 2) {
+                    DecorSticker(name: "flowers/flower_pink_blossom", width: 15)
+                    Text("第 \(day) 天")
+                        .font(.system(.caption2, design: .serif).weight(.bold))
+                        .foregroundStyle(Theme.accent)
+                    Text(read > 0 ? "已练 \(read) 段" : "今日待练")
+                        .font(.caption2)
+                        .foregroundStyle(read > 0 ? Theme.ink : Theme.sub)
+                }
+                if read > 0 {
+                    DecorSticker(name: "stickers/star_smile", width: 16)
+                        .offset(x: 29, y: 29)
+                        .scaleEffect(stampPress ? 1.18 : 1)
                 }
             }
-            .frame(width: width, height: height)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+            .frame(width: 78, height: 78)
+            .rotationEffect(.degrees(-8))
+            .scaleEffect(stampPress ? 1.12 : 1)
+            .shadow(color: Theme.accent.opacity(stampPress ? 0.22 : 0.05),
+                    radius: stampPress ? 10 : 3, y: 1)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("第 \(day) 天，\(read > 0 ? "今天已练 \(read) 段" : "今日待练")")
+    }
+
+    /// 一次性「盖章」反馈：只在有真实动作时轻压回弹，随后静止。
+    private func triggerStamp() {
+        guard !reduceMotion else { return }
+        withAnimation(.spring(response: 0.28, dampingFraction: 0.5)) {
+            stampPress = true
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+            withAnimation(.spring(response: 0.36, dampingFraction: 0.65)) {
+                stampPress = false
+            }
         }
     }
+
 }
