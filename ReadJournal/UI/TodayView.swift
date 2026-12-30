@@ -36,33 +36,29 @@ struct TodayView: View {
         JournalScroll {
             VStack(alignment: .leading, spacing: 18) {
                 // 主题句放在「今日」标题右侧，与日期、卷首语合成紧凑的页头。
-                // 右上留白放一张轻漂的小云，与 motto 同步呼吸，填补空白但不挡文字。
-                ZStack(alignment: .topTrailing) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(alignment: .lastTextBaseline, spacing: 10) {
-                            Text("今日")
-                                .font(.largeTitle.weight(.bold))
-                                .foregroundStyle(Theme.ink)
-                            Text(JournalIdea.motto)
-                                .font(.system(.subheadline, design: .serif).weight(.semibold))
-                                .foregroundStyle(Theme.accent)
-                                .opacity(headerFloat ? 1 : 0.78)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.75)
-                                .padding(.bottom, 3)
-                            Spacer(minLength: 0)
-                        }
-                        JournalSectionTitle(dateText, sectionID: "today_date")
-                        Text(JournalIdea.homeNote)
-                            .font(.footnote)
-                            .foregroundStyle(Theme.sub)
-                            .lineSpacing(2)
-                            .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .lastTextBaseline, spacing: 10) {
+                        Text("今日")
+                            .font(.largeTitle.weight(.bold))
+                            .foregroundStyle(Theme.ink)
+                        Text(JournalIdea.motto)
+                            .font(.system(.subheadline, design: .serif).weight(.semibold))
+                            .foregroundStyle(Theme.accent)
+                            .opacity(headerFloat ? 1 : 0.78)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                            .padding(.bottom, 3)
+                        Spacer(minLength: 0)
                     }
-                    .animation(reduceMotion ? nil : .easeInOut(duration: 2.6).repeatForever(autoreverses: true),
-                               value: headerFloat)
-                    headerFloatDecor
+                    JournalSectionTitle(dateText, sectionID: "today_date")
+                    Text(JournalIdea.homeNote)
+                        .font(.footnote)
+                        .foregroundStyle(Theme.sub)
+                        .lineSpacing(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                .animation(reduceMotion ? nil : .easeInOut(duration: 2.6).repeatForever(autoreverses: true),
+                           value: headerFloat)
                 .accessibilityElement(children: .combine)
                 .onAppear {
                     guard !reduceMotion else { return }
@@ -105,6 +101,12 @@ struct TodayView: View {
 
             }
         }
+        .overlay {
+            GeometryReader { proxy in
+                FallingFlowersOverlay(width: proxy.size.width, height: 260)
+            }
+            .allowsHitTesting(false)
+        }
         // 页头由「今日 + 主题句」自绘，导航栏留空标题避免重复，保留搜索入口。
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
@@ -119,18 +121,6 @@ struct TodayView: View {
             JournalPreviewSheet(input: input)
                 .environmentObject(app)
         }
-    }
-
-    /// 页头右上留白的轻漂浮小云：与 motto 呼吸同步，只用一张贴图，错开日期行的小花。
-    private var headerFloatDecor: some View {
-        DecorSticker(name: "stickers/cloud_smile", width: 38,
-                     rotation: headerFloat ? 5 : -5)
-            .offset(x: -44, y: headerFloat ? -4 : 4)
-            .opacity(0.9)
-            .animation(reduceMotion ? nil : .easeInOut(duration: 2.6).repeatForever(autoreverses: true),
-                       value: headerFloat)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
     }
 
     private var reviewHero: some View {
@@ -293,4 +283,43 @@ struct TodayView: View {
         .accessibilityLabel("\(plan.title)：\(plan.detail)，\(plan.articleTitle)")
     }
 
+}
+
+/// 首页顶部缓缓飘落的小花：只落在右侧留白，淡入淡出、不拦截点击。
+private struct FallingFlowersOverlay: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let width: CGFloat
+    let height: CGFloat
+
+    private let flowers: [(name: String, x: CGFloat, size: CGFloat,
+                           period: Double, phase: Double, sway: CGFloat)] = [
+        ("flowers/flower_yellow_daisy", 0.82, 20, 8.2, 0.0, 13),
+        ("flowers/flower_pink_blossom", 0.68, 18, 9.6, 3.4, 17),
+        ("flowers/flower_white_daisy",  0.92, 16, 7.4, 5.2, 11),
+        ("flowers/flower_pink_cosmos",  0.75, 21, 11.0, 8.1, 15)
+    ]
+
+    var body: some View {
+        TimelineView(.animation) { timeline in
+            let t = timeline.date.timeIntervalSinceReferenceDate
+            ZStack(alignment: .topLeading) {
+                if !reduceMotion {
+                    ForEach(Array(flowers.enumerated()), id: \.offset) { _, f in
+                        let progress = ((t + f.phase).truncatingRemainder(dividingBy: f.period)) / f.period
+                        let y = -24 + progress * (height + 48)
+                        let x = width * f.x
+                            + CGFloat(sin(progress * Double.pi * 2 + f.phase)) * f.sway
+                        let fade = min(progress / 0.12, (1 - progress) / 0.18, 1.0)
+                        DecorSticker(name: f.name, width: f.size,
+                                     rotation: -28 + progress * 105)
+                            .position(x: x, y: y)
+                            .opacity(max(0, min(fade, 1)) * 0.62)
+                    }
+                }
+            }
+            .frame(width: width, height: height)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+    }
 }
