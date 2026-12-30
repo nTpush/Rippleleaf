@@ -193,12 +193,12 @@ enum JournalWordTree {
     static let canvasHeight: CGFloat = 404
 
     static func halfWidth(forRow row: Int) -> CGFloat {
-        min(146, 44 + CGFloat(row) * 17)
+        min(148, 22 + CGFloat(row) * 22)
     }
 
     /// 从手帐英文摘录提取词面：去重、按字母数过滤 ≤3、按频次降序取 26 个。
-    /// 单词树只展示英文，不读取或展示词典中文释义。
-    static func nodes(from excerpt: String) -> [Node] {
+    /// 单词树只展示英文，不读取或展示词典中文释义；上层放短词，贴合尖树冠。
+    static func nodes(from excerpt: String, seed: Int = 0) -> [Node] {
         var order: [String] = []
         var freq: [String: Int] = [:]
         for raw in excerpt.split(whereSeparator: { !$0.isLetter && $0 != "'" && $0 != "’" }) {
@@ -214,7 +214,12 @@ enum JournalWordTree {
             if fa != fb { return fa > fb }
             return (order.firstIndex(of: a) ?? 0) < (order.firstIndex(of: b) ?? 0)
         }.prefix(maxWords)
-        return picked.map { Node(surface: $0) }
+        return picked.enumerated().sorted { a, b in
+            let la = a.element.count, lb = b.element.count
+            if la != lb { return la < lb }
+            return random(seed: seed, index: a.offset, channel: 5)
+                < random(seed: seed, index: b.offset, channel: 5)
+        }.map { Node(surface: $0.element) }
     }
 
     private static func random(seed: Int, index: Int, channel: Int) -> CGFloat {
@@ -240,25 +245,26 @@ enum JournalWordTree {
             }
             let gap: CGFloat = 5
             let half = halfWidth(forRow: row)
-            // 文字边界比树冠折线再内收 18pt，旋转后也不会碰到树线。
-            let left = centerX - half + 18
-            let right = centerX + half - 18
+            // 与尖树冠同步收窄，并预留旋转与斜边余量，避免文字碰线。
+            let left = centerX - half + 5
+            let right = centerX + half - 5
             let available = right - left
             let gaps = gap * CGFloat(max(0, indices.count - 1))
             let naturalTotal = naturalWidths.reduce(0, +) + gaps
-            let fit = min(1, available / max(1, naturalTotal))
+            let fit = min(1, (available - 6) / max(1, naturalTotal))
             let widths = naturalWidths.map { $0 * fit }
             let rowWidth = widths.reduce(0, +) + gaps
             let slack = max(0, available - rowWidth)
             var cursor = centerX - rowWidth / 2
+            // 整行同步轻微横移，保留随机感，同时不会让相邻单词挤到一起。
+            let rowShift = (random(seed: seed, index: indices[0], channel: 1) - 0.5) * min(14, slack)
 
             for (offset, index) in indices.enumerated() {
                 let width = widths[offset]
-                let baseX = cursor + width / 2
-                let jitterX = (random(seed: seed, index: index, channel: 1) - 0.5) * min(14, slack)
-                let x = min(right - width / 2, max(left + width / 2, baseX + jitterX))
-                let jitterY = (random(seed: seed, index: index, channel: 2) - 0.5) * 13
-                let y = 51 + CGFloat(row) * 39 + jitterY
+                let baseX = cursor + width / 2 + rowShift
+                let x = min(right - width / 2, max(left + width / 2, baseX))
+                let jitterY = (random(seed: seed, index: index, channel: 2) - 0.5) * 8
+                let y = 61 + CGFloat(row) * 38 + jitterY
                 let rotation = Double((random(seed: seed, index: index, channel: 3) - 0.5) * 11)
                 let colorIndex = Int(random(seed: seed, index: index, channel: 4) * 5) % 5
                 result.append(Placement(x: x, y: y, width: width,
@@ -326,8 +332,8 @@ struct JournalTreeCardView: View {
 
                 ZStack(alignment: .topLeading) {
                     treeOutline
-                    DecorSticker(name: "stickers/star_smile", width: 26)
-                        .position(x: JournalWordTree.canvasWidth / 2, y: 20)
+                    DecorSticker(name: "stickers/star_smile", width: 22)
+                        .position(x: JournalWordTree.canvasWidth / 2, y: 14)
                     let placements = JournalWordTree.placements(for: nodes, seed: article.id)
                     ForEach(Array(nodes.enumerated()), id: \.element.id) { index, node in
                         let placement = placements[index]
@@ -388,20 +394,20 @@ struct JournalTreeCardView: View {
             let bottomY: CGFloat = 346
             let edge: CGFloat = 150
             var left = Path()
-            left.move(to: CGPoint(x: cx, y: 32))
+            left.move(to: CGPoint(x: cx, y: 26))
             for row in 0..<JournalWordTree.rowCounts.count {
                 let half = JournalWordTree.halfWidth(forRow: row)
-                let y = 48 + CGFloat(row) * 39
+                let y = 58 + CGFloat(row) * 38
                 left.addLine(to: CGPoint(x: cx - half + 6, y: y - 14))
                 left.addLine(to: CGPoint(x: cx - half - 8, y: y + 14))
             }
             left.addLine(to: CGPoint(x: cx - edge, y: bottomY))
 
             var right = Path()
-            right.move(to: CGPoint(x: cx, y: 32))
+            right.move(to: CGPoint(x: cx, y: 26))
             for row in 0..<JournalWordTree.rowCounts.count {
                 let half = JournalWordTree.halfWidth(forRow: row)
-                let y = 48 + CGFloat(row) * 39
+                let y = 58 + CGFloat(row) * 38
                 right.addLine(to: CGPoint(x: cx + half - 6, y: y - 14))
                 right.addLine(to: CGPoint(x: cx + half + 8, y: y + 14))
             }
@@ -487,7 +493,7 @@ struct JournalPreviewSheet: View {
         app.store.vocab(fromArticleID: input.articleID, on: input.dateKey, limit: 3)
     }
     private var treeNodes: [JournalWordTree.Node] {
-        JournalWordTree.nodes(from: excerptInfo.text)
+        JournalWordTree.nodes(from: excerptInfo.text, seed: input.articleID)
     }
     private var firstLabel: String {
         input.dateKey == LocalDay.key() ? "今日第一段" : "当天第一段"
