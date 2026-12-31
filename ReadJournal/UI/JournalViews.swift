@@ -1,4 +1,5 @@
 import SwiftUI
+import Photos
 
 // MARK: - 小手帐数据准备
 
@@ -734,23 +735,27 @@ struct JournalPreviewSheet: View {
                 save(article: article)
             }
             .frame(maxWidth: 340)
+            PrimaryButton("分享图片", style: .soft) {
+                share(article: article)
+            }
+            .frame(maxWidth: 340)
             PrimaryButton("换一张贴纸", style: .soft) {
                 app.bumpDecor(for: "journal_card")
             }
             .frame(maxWidth: 340)
-            Text("点「存到相册」后在系统面板里选择「存储图像」")
+            Text("点「存到相册」直接写入相册，首次使用会请求「添加到照片」权限")
                 .font(.caption)
                 .foregroundStyle(Theme.sub)
+                .multilineTextAlignment(.center)
         }
     }
 
-    /// 渲染卡片为 3 倍图并写入手帐集记录，然后调起系统分享面板。
+    /// 渲染卡片并写入手帐集记录。
     @MainActor
-    private func save(article: Article) {
-        let rendered = renderImage(article: article)
-        guard let image = rendered else {
+    private func renderAndRecord(article: Article) -> UIImage? {
+        guard let image = renderImage(article: article) else {
             app.showToast("生成失败，请重试")
-            return
+            return nil
         }
         app.store.addJournalRecord(articleID: article.id,
                                    dateKey: input.dateKey,
@@ -758,6 +763,34 @@ struct JournalPreviewSheet: View {
                                    excerptWords: excerptInfo.words,
                                    translation: translationText)
         app.refresh()
+        return image
+    }
+
+    /// 一键直接保存到系统相册，不再经过分享面板。
+    @MainActor
+    private func save(article: Article) {
+        guard let image = renderAndRecord(article: article) else { return }
+        PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
+            guard status == .authorized || status == .limited else {
+                DispatchQueue.main.async {
+                    app.showToast("未获得相册权限，请在系统设置中允许「添加到照片」")
+                }
+                return
+            }
+            PHPhotoLibrary.shared().performChanges({
+                PHAssetChangeRequest.creationRequestForAsset(from: image)
+            }) { success, _ in
+                DispatchQueue.main.async {
+                    app.showToast(success ? "已保存到相册" : "保存失败，请重试")
+                }
+            }
+        }
+    }
+
+    /// 需要发给好友时，再走系统分享面板。
+    @MainActor
+    private func share(article: Article) {
+        guard let image = renderAndRecord(article: article) else { return }
         shareImage = image
         isSharing = true
     }
