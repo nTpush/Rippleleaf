@@ -139,7 +139,11 @@ struct TodayView: View {
                         journalButton
                     }
                 }
-                PrimaryButton(dueCount > 0 ? "开始今日复习" : "今日已完成 · 练段新段落",
+                // 主按钮同时看「待复习词」与「今日是否已写过自译」，避免没练就显示「今日已完成」。
+                let practicedToday = app.store.todayFirstReadArticleID() != nil
+                let heroTitle = dueCount > 0 ? "开始今日复习"
+                    : (practicedToday ? "今日已完成 · 练段新段落" : "开始今日自译 · 挑一段新段落")
+                PrimaryButton(heroTitle,
                               sticker: dueCount > 0 ? "stickers/star_smile" : "stickers/book_open_yellow") {
                     navPath.wrappedValue.append(dueCount > 0 ? Route.review : Route.articleList)
                 }
@@ -234,7 +238,7 @@ struct TodayView: View {
 
     private var reviewText: some View {
         VStack(alignment: .leading, spacing: 7) {
-            TagChip("今日待复习", tone: .peach)
+            TagChip(dueCount > 0 ? "今日待复习" : "今日复习", tone: .peach)
             HStack(alignment: .firstTextBaseline, spacing: 5) {
                 Text("\(dueCount)")
                     .font(.largeTitle.weight(.bold))
