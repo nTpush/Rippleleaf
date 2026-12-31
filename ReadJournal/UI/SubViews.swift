@@ -450,7 +450,7 @@ struct ThirdPartyNoticesView: View {
                 HandDrawnCard(style: .cream, seed: 2201) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("内容来源与许可").font(.headline).foregroundStyle(Theme.ink)
-                        Text("本 App 的英文练段、单词释义与插图分别来自以下来源，全部离线打包，不联网请求。")
+                        Text("本 App 的英文练段与单词释义数据来自以下来源，全部离线打包，不联网请求。")
                             .font(.subheadline).foregroundStyle(Theme.sub)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -485,9 +485,6 @@ struct ThirdPartyNoticesView: View {
                 noticeCard("公版英文原文", """
                 来源：Project Gutenberg 公有领域文本（简·奥斯汀、查尔斯·狄更斯作品），已按许可要求移除项目头尾、商标与授权声明，并拆分为 20–120 词独立练段。
                 说明：本 App 不提供整段参考译文或译文校对，用户自译内容仅保存在本机。
-                """, license: nil)
-                noticeCard("插画与贴图", """
-                来源：本 App 内 137 张贴纸、装饰与 App 图标均由项目脚本原创绘制，以 CC0-1.0 释出。
                 """, license: nil)
                 Text("词典释义为单词级参考，不含整段参考译文；如发现释义与环境不符，请以上下文和权威词典为准。")
                     .font(.caption).foregroundStyle(Theme.sub)
