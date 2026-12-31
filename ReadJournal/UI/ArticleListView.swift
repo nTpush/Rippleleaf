@@ -7,7 +7,9 @@ struct ArticleListView: View {
     @State private var sort = "id"
     @State private var wordBucket = 0
     @State private var statIndex = 0
+    @State private var page = 1
 
+    private let pageSize = 60
     private var tags: [String] { ["全部"] + Array(app.offline.allTags().prefix(10)) }
 
     /// 右上角的统计口径每次进入换一种，且不与上一次重复。
@@ -31,10 +33,11 @@ struct ArticleListView: View {
         let translations = store.userTranslationCount()
         let journals = store.journalRecords().count
         let favorites = store.favoriteIDs().count
-        let list = items
+        let list = filteredItems
+        let pageItems = items
         let totalWords = list.reduce(0) { $0 + $1.wordCount }
-        let pageCount = min(list.count, 60)
-        let avgWords = pageCount == 0 ? 0 : totalWords / pageCount
+        let pageWords = pageItems.reduce(0) { $0 + $1.wordCount }
+        let avgWords = pageItems.isEmpty ? 0 : pageWords / pageItems.count
 
         switch statIndex % ListStatPicker.count {
         case 0: return "今日 \(today) 段 · 累计 \(read) 段"
@@ -42,15 +45,25 @@ struct ArticleListView: View {
         case 2: return "自译 \(translations) 段 · 手帐 \(journals) 张"
         case 3: return "当前 \(list.count) 段 · \(totalWords) 词"
         case 4: return "已读 \(read) 段 · 收藏 \(favorites) 段"
-        default: return "本页 \(pageCount) 段 · 均 \(avgWords) 词"
+        default: return "本页 \(pageItems.count) 段 · 均 \(avgWords) 词"
         }
     }
 
-    private var items: [Article] {
+    private var filteredItems: [Article] {
         let minWords = wordBucket == 1 ? 20 : (wordBucket == 2 ? 51 : (wordBucket == 3 ? 81 : 0))
         let maxWords: Int? = wordBucket == 1 ? 50 : (wordBucket == 2 ? 80 : (wordBucket == 3 ? 120 : nil))
         return app.offline.articles(minWords: minWords, maxWords: maxWords,
                                     tag: selectedTag == "全部" ? nil : selectedTag, sort: sort)
+    }
+
+    private var totalPages: Int {
+        max(1, (filteredItems.count + pageSize - 1) / pageSize)
+    }
+
+    private var items: [Article] {
+        let start = (page - 1) * pageSize
+        guard start < filteredItems.count else { return [] }
+        return Array(filteredItems.dropFirst(start).prefix(pageSize))
     }
 
     var body: some View {
@@ -120,8 +133,35 @@ struct ArticleListView: View {
                 }
                 .foregroundStyle(Theme.accent)
 
+                if filteredItems.count > pageSize {
+                    HStack(spacing: 12) {
+                        Button {
+                            page = max(1, page - 1)
+                        } label: {
+                            Label("上一页", systemImage: "chevron.left")
+                                .font(.subheadline.weight(.medium))
+                                .frame(minHeight: 44)
+                        }
+                        .disabled(page <= 1)
+                        Spacer(minLength: 0)
+                        Text("第 \(page) / \(totalPages) 页 · 本页 \(items.count) 段")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Theme.sub)
+                        Spacer(minLength: 0)
+                        Button {
+                            page = min(totalPages, page + 1)
+                        } label: {
+                            Label("下一页", systemImage: "chevron.right")
+                                .font(.subheadline.weight(.medium))
+                                .frame(minHeight: 44)
+                        }
+                        .disabled(page >= totalPages)
+                    }
+                    .foregroundStyle(Theme.accent)
+                }
+
                 LazyVStack(spacing: 12) {
-                    ForEach(Array(items.prefix(60).enumerated()), id: \.element.id) { index, article in
+                    ForEach(Array(items.enumerated()), id: \.element.id) { index, article in
                         Button { navPath.wrappedValue.append(Route.reader(article.id)) } label: {
                             let style: Theme.CardStyle = index % 3 == 0 ? .sticky : (index % 3 == 1 ? .cream : .mint)
                             ArticleRowCard(article: article, style: style, fold: index % 3 == 0)
@@ -129,9 +169,13 @@ struct ArticleListView: View {
                         .buttonStyle(.plain)
                     }
                 }
+
             }
         }
         .onAppear { statIndex = ListStatPicker.next() }
+        .onChange(of: selectedTag) { _ in page = 1 }
+        .onChange(of: sort) { _ in page = 1 }
+        .onChange(of: wordBucket) { _ in page = 1 }
         .navigationTitle("练习")
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
