@@ -252,6 +252,7 @@ common_target = [
     ("CURRENT_PROJECT_VERSION", "1"),
     ("GENERATE_INFOPLIST_FILE", "YES"),
     ("INFOPLIST_KEY_CFBundleDisplayName", '"慢译手帐"'),
+    ("INFOPLIST_KEY_ITSAppUsesNonExemptEncryption", "NO"),
     ("INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription", '"用于把小手帐图片保存到你的相册。"'),
     ("INFOPLIST_KEY_UIApplicationSceneManifest_Generation", "YES"),
     ("INFOPLIST_KEY_UILaunchScreen_Generation", "YES"),
