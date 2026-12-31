@@ -47,8 +47,8 @@ struct ReaderView: View {
                 let surface = String(part.en[r]).lowercased()
                     .replacingOccurrences(of: "’", with: "'")
                     .trimmingCharacters(in: CharacterSet(charactersIn: "'"))
-                // 本文词汇只收录 4 个字母及以上的词，≤3 字母的功能词不列入。
-                guard surface.filter(\.isLetter).count > 3 else { continue }
+                // 本文词汇只收录 5 个字母及以上的词，≤4 字母的功能词不列入。
+                guard surface.filter(\.isLetter).count > 4 else { continue }
                 if !surface.isEmpty { freq[surface, default: 0] += 1 }
             }
         }

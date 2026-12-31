@@ -129,9 +129,9 @@ struct ArticleWordListSheet: View {
     let words: [ArticleWord]
     let articleID: Int
 
-    /// 只展示 4 个字母及以上的词，≤3 字母的功能词不列入。
+    /// 只展示 5 个字母及以上的词，≤4 字母的功能词不列入。
     private var displayWords: [ArticleWord] {
-        words.filter { $0.surface.filter(\.isLetter).count > 3 }
+        words.filter { $0.surface.filter(\.isLetter).count > 4 }
     }
 
     var body: some View {

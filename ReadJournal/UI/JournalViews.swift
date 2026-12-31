@@ -206,7 +206,7 @@ enum JournalWordTree {
         min(148, 22 + CGFloat(row) * 22)
     }
 
-    /// 从手帐英文摘录提取词面：去重、按字母数过滤 ≤3、按频次降序取 26 个。
+    /// 从手帐英文摘录提取词面：去重、按字母数过滤 ≤4、按频次降序取 26 个。
     /// 单词树只展示英文，不读取或展示词典中文释义；上层放短词，贴合尖树冠。
     static func nodes(from excerpt: String, seed: Int = 0) -> [Node] {
         var order: [String] = []
@@ -215,7 +215,7 @@ enum JournalWordTree {
             let key = raw.lowercased()
                 .replacingOccurrences(of: "’", with: "'")
                 .trimmingCharacters(in: CharacterSet(charactersIn: "'"))
-            guard key.filter(\.isLetter).count >= 4 else { continue }
+            guard key.filter(\.isLetter).count >= 5 else { continue }
             if freq[key] == nil { order.append(key) }
             freq[key, default: 0] += 1
         }
